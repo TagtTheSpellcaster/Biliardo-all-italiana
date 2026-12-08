@@ -104,11 +104,67 @@
                 <span id="sound-icon">🔊</span>
                 <span id="sound-label" class="hidden sm:inline">Audio ON</span>
             </button>
+            <button id="btn-instructions" title="Apri le istruzioni del gioco" class="text-xs bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 px-2.5 py-1 rounded border border-sky-700/60 transition font-medium">
+                Istruzioni
+            </button>
             <button id="btn-reset-match" title="Azzera Punteggio e Tavolo" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded border border-slate-700 transition">
                 Reset
             </button>
         </div>
     </header>
+
+    <!-- FINESTRA MODALE ISTRUZIONI -->
+    <div id="instructions-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <h2 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight">
+                    Istruzioni — Biliardo all'Italiana (5 Birilli)
+                </h2>
+                <button id="btn-close-instructions-top" class="text-slate-400 hover:text-white text-sm px-2 py-1 rounded-lg hover:bg-slate-800 transition">
+                    Chiudi
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <section>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-1.5">1. Mira e Posizionamento</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-300">
+                        <li><strong>Direzione di mira:</strong> Clicca e trascina direttamente sul panno del tavolo, usa lo slider <em>Angolo Mira</em> oppure i tasti <code class="mono text-sky-300">Freccia Sinistra</code> / <code class="mono text-sky-300">Freccia Destra</code> per regolazioni fini.</li>
+                        <li><strong>Spostamento libero bilie (solo Allenamento &amp; Colpi):</strong> Clicca e trascina qualsiasi bilia sul panno per studiare schemi e posizioni personalizzate.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">2. Regolazione della Potenza e Tiro</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-300">
+                        <li><strong>Caricamento oscillante:</strong> Tieni premuto il pulsante <em>ESEGUI TIRO</em> oppure la <code class="mono text-amber-300">Barra Spaziatrice</code>. La stecca arretra caricando la potenza fino al massimo (con pausa di 0,5 s agli estremi) e poi ritorna al minimo. Rilascia per colpire la bilia.</li>
+                        <li><strong>Slider manuale:</strong> Puoi anche impostare la percentuale desiderata tramite il cursore <em>Forza Impulso</em>.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-purple-400 mb-1.5">3. Effetto e Rotazione (Spin)</h3>
+                    <p class="text-slate-300">
+                        Trascina il mirino rosso sulla bilia bianca nel riquadro <em>Parametri di Tiro</em> per spostare il punto d'impatto del cuoietto:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 mt-1 text-slate-300">
+                        <li><strong>Destra / Sinistra:</strong> Imprime rotazione laterale (<code class="mono">ωz</code>), modificando l'angolo di rimbalzo sulle sponde (effetto a favorire o inverso).</li>
+                        <li><strong>Alto / Basso:</strong> Colpo in testa (accelera il rotolamento) o sotto il centro (retro-spin e stordito).</li>
+                    </ul>
+                </section>
+                <section>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">4. Regolamento Punteggi e Falli (5 Birilli)</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-300">
+                        <li><strong>Obiettivo:</strong> Colpire per prima la bilia dell'avversario (Gialla per G1, Bianca per G2/CPU) indirizzandola verso il castello centrale o verso il pallino rosso.</li>
+                        <li><strong>Punti validi:</strong> 2 punti per ogni birillo bianco abbattuto, 4 punti per il birillo rosso centrale, 3 punti se il pallino rosso viene colpito dall'avversaria, 4 punti se colpito di rimpallo dalla battente dopo aver toccato l'avversaria.</li>
+                        <li><strong>Falli (punti assegnati all'avversario):</strong> Mancato contatto con la bilia avversaria, contatto con il pallino rosso prima dell'avversaria oppure abbattimento diretto dei birilli con la propria bilia.</li>
+                    </ul>
+                </section>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/60 flex justify-end">
+                <button id="btn-close-instructions-bottom" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                    Ho capito
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- MAIN WORKSPACE -->
     <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
@@ -212,7 +268,7 @@
                             </div>
                             <input type="range" id="slider-power" min="5" max="100" step="1" value="5" class="w-full">
                             <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">
-                                [Spazio] tieni premuto per caricare e rilascia
+                                Tieni premuto ESEGUI TIRO o [Spazio] e rilascia
                             </div>
                         </div>
                     </div>
@@ -220,9 +276,8 @@
 
                 <!-- PULSANTE ESECUZIONE TIRO & RIPOSIZIONA BIRILLI -->
                 <div class="mt-2.5 flex gap-2">
-                    <button id="btn-shoot" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold py-2 px-3 rounded-lg shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <button id="btn-shoot" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold py-2 px-3 rounded-lg shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2 text-xs sm:text-sm select-none">
                         <span>ESEGUI TIRO</span>
-                        <span class="text-[11px] opacity-80">[SPAZIO]</span>
                     </button>
                     <button id="btn-rerack-pins" title="Rialza Birilli" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 text-xs font-medium transition">
                         Castello
@@ -2337,7 +2392,60 @@
                 updateTipMarkerUI();
             });
 
-            document.getElementById('btn-shoot').addEventListener('click', launchShot);
+            function startPowerCharge(sourceLabel) {
+                if (phase !== 'AIMING' || spaceCharge.active) return;
+                spaceCharge.active = true;
+                spaceCharge.pauseTimer = 0;
+                spaceCharge.state = (shotPower >= MAX_POWER - 1e-4) ? 'FALLING' : 'RISING';
+                setStatusBanner(`Caricamento potenza in corso... Rilascia ${sourceLabel} per eseguire il tiro.`);
+            }
+
+            function releasePowerChargeAndShoot() {
+                if (!spaceCharge.active) return;
+                spaceCharge.active = false;
+                if (phase === 'AIMING') {
+                    launchShot();
+                }
+            }
+
+            const btnShoot = document.getElementById('btn-shoot');
+            let shootPointerActive = false;
+
+            btnShoot.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                e.preventDefault();
+                shootPointerActive = true;
+                startPowerCharge('ESEGUI TIRO');
+            });
+
+            window.addEventListener('pointerup', () => {
+                if (shootPointerActive) {
+                    shootPointerActive = false;
+                    releasePowerChargeAndShoot();
+                }
+            });
+
+            window.addEventListener('pointercancel', () => {
+                if (shootPointerActive) {
+                    shootPointerActive = false;
+                    spaceCharge.active = false;
+                }
+            });
+
+            btnShoot.addEventListener('keydown', (e) => {
+                if (e.code === 'Enter' && !e.repeat) {
+                    e.preventDefault();
+                    startPowerCharge('Invio');
+                }
+            });
+
+            btnShoot.addEventListener('keyup', (e) => {
+                if (e.code === 'Enter') {
+                    e.preventDefault();
+                    releasePowerChargeAndShoot();
+                }
+            });
+
             document.getElementById('btn-auto-shoot-preset').addEventListener('click', () => {
                 if (selectedPreset) {
                     loadPreset(selectedPreset);
@@ -2355,6 +2463,28 @@
             document.getElementById('btn-mode-training').addEventListener('click', () => setGameMode('training'));
             document.getElementById('btn-mode-pvc').addEventListener('click', () => setGameMode('pvc'));
             document.getElementById('btn-mode-pvp').addEventListener('click', () => setGameMode('pvp'));
+
+            // Gestione finestra modale Istruzioni
+            const instructionsModal = document.getElementById('instructions-modal');
+            function openInstructionsModal() {
+                spaceCharge.active = false;
+                shootPointerActive = false;
+                instructionsModal.classList.remove('hidden');
+                instructionsModal.classList.add('flex');
+            }
+            function closeInstructionsModal() {
+                instructionsModal.classList.add('hidden');
+                instructionsModal.classList.remove('flex');
+            }
+
+            document.getElementById('btn-instructions').addEventListener('click', openInstructionsModal);
+            document.getElementById('btn-close-instructions-top').addEventListener('click', closeInstructionsModal);
+            document.getElementById('btn-close-instructions-bottom').addEventListener('click', closeInstructionsModal);
+            instructionsModal.addEventListener('click', (e) => {
+                if (e.target === instructionsModal) {
+                    closeInstructionsModal();
+                }
+            });
 
             document.getElementById('btn-toggle-sound').addEventListener('click', () => {
                 soundEnabled = !soundEnabled;
@@ -2388,6 +2518,12 @@
 
             // Scorciatoie da tastiera (Spazio tieni premuto per caricare e rilascia per tirare, Frecce per mira fine)
             window.addEventListener('keydown', (e) => {
+                if (e.code === 'Escape' && !instructionsModal.classList.contains('hidden')) {
+                    closeInstructionsModal();
+                    return;
+                }
+                if (!instructionsModal.classList.contains('hidden')) return;
+
                 const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
                 if (tag === 'INPUT' && e.target.type !== 'range') return;
                 if (tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -2395,13 +2531,7 @@
                 if (e.code === 'Space') {
                     e.preventDefault();
                     if (e.repeat) return; // Ignora ripetizioni automatiche della tastiera
-                    if (phase === 'AIMING' && !spaceCharge.active) {
-                        spaceCharge.active = true;
-                        spaceCharge.pauseTimer = 0;
-                        // Se già al massimo, inizia dalla discesa; altrimenti parte dal valore attuale verso il massimo
-                        spaceCharge.state = (shotPower >= MAX_POWER - 1e-4) ? 'FALLING' : 'RISING';
-                        setStatusBanner('Caricamento potenza in corso... Rilascia [Spazio] per eseguire il tiro.');
-                    }
+                    startPowerCharge('[Spazio]');
                 } else if (e.code === 'ArrowLeft' && phase === 'AIMING') {
                     aimAngle -= (0.25 * Math.PI) / 180;
                     syncSlidersFromState();
@@ -2414,17 +2544,13 @@
             window.addEventListener('keyup', (e) => {
                 if (e.code === 'Space') {
                     e.preventDefault();
-                    if (spaceCharge.active) {
-                        spaceCharge.active = false;
-                        if (phase === 'AIMING') {
-                            launchShot();
-                        }
-                    }
+                    releasePowerChargeAndShoot();
                 }
             });
 
             window.addEventListener('blur', () => {
                 spaceCharge.active = false;
+                shootPointerActive = false;
             });
         }
 

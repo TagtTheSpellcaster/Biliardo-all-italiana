@@ -1695,17 +1695,17 @@
                 } else {
                     // Birillo abbattuto sdraiato sul panno con profilo tornito 3D, base, capocchia e ombra
                     const prog = p.fallProgress;
-                    const len = PIN_H * scale * (0.32 + 0.68 * prog);
-                    const baseR = rPx * 0.92;
-                    const waistR = rPx * 0.56;
-                    const bellyR = rPx * 0.88;
-                    const neckR = rPx * 0.44;
-                    const headR = rPx * 0.58;
+                    const len = (PIN_H * 0.5) * scale * (0.32 + 0.68 * prog);
+                    const baseR = rPx * 0.88;
+                    const waistR = rPx * 0.52;
+                    const bellyR = rPx * 0.82;
+                    const neckR = rPx * 0.42;
+                    const headR = rPx * 0.55;
 
                     ctx.save();
                     ctx.translate(px, py);
                     // Leggera traslazione iniziale dovuta all'urto e rotazione naturale sul panno
-                    const slideOffset = rPx * 0.65 * prog;
+                    const slideOffset = rPx * 0.45 * prog;
                     ctx.translate(Math.cos(p.fallAngle) * slideOffset, Math.sin(p.fallAngle) * slideOffset);
                     ctx.rotate(p.fallAngle);
 

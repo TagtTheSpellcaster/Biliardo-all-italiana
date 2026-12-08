@@ -8,7 +8,7 @@
 
 Simulatore interattivo di **Biliardo all'Italiana (specialità 5 Birilli)** realizzato in un singolo file HTML5/JavaScript autocontenuto. Il progetto implementa un motore fisico rotazionale ad alta frequenza calibrato sulle dimensioni e sui materiali di un tavolo internazionale regolamentare da gara.
 
-[Puoi giocarci qui](https://tagtthespellcaster.github.io/Biliardo/](https://tagtthespellcaster.github.io/Biliardo-all-italiana/)
+[Puoi giocarci qui](https://tagtthespellcaster.github.io/Biliardo-all-italiana/)
 
 ---
 

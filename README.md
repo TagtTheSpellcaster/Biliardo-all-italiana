@@ -31,13 +31,13 @@ Il simulatore include una raccolta di schemi classici del biliardo all'italiana,
 5. **Stordito / Colpo in Testa**
 
 ### Modalità di Gioco e Arbitraggio
-- **Allenamento e Colpi:** Studio libero delle traiettorie, telemetria in tempo reale (velocità lineare, spin $\omega_z$, spin $\omega_{xy}$, regime di moto sul panno) e scie con dissolvenza automatica al termine del tiro.
+- **Allenamento e Colpi:** Posizionamento libero delle bilie tramite trascinamento sul tavolo, studio delle traiettorie, telemetria in tempo reale (velocità lineare, spin $\omega_z$, spin $\omega_{xy}$, regime di moto sul panno) e scie con dissolvenza automatica al termine del tiro.
 - **1 vs CPU:** Partita completa contro un'intelligenza artificiale che calcola la bilia fantasma per indirizzare l'avversaria sul castello centrale.
 - **2 Giocatori:** Sfida locale a turni sullo stesso dispositivo.
-- **Regolamento 5 Birilli Integrato:** Rilevamento automatico di punti validi (2 pt per birillo bianco, 4 pt per birillo rosso, 3 pt o 4 pt per il pallino rosso) e sanzione dei falli (mancato contatto con l'avversaria, abbattimento diretto dei birilli con la battente, contatto prematuro con il pallino).
+- **Regolamento 5 Birilli Integrato:** Rilevamento automatico di punti validi e sanzione dei falli.
 
 ### Sintesi Sonora Procedurale
-Generazione audio in tempo reale tramite **Web Audio API** senza dipendenze esterne, con possibilità di attivazione e disattivazione istantanea:
+Generazione audio in tempo reale tramite **Web Audio API** senza dipendenze esterne, attivabile e disattivabile dalla barra superiore:
 - Impatto cuoietto-bilia modulato dall'intensità del colpo e dall'eccentricità del punto d'impatto.
 - Risonanza ad alta frequenza delle bilie in resina fenolica negli urti bilia-bilia.
 - Smorzamento a bassa frequenza dell'impatto contro le sponde in gomma.
@@ -45,15 +45,44 @@ Generazione audio in tempo reale tramite **Web Audio API** senza dipendenze este
 
 ---
 
-## Controlli
+## Istruzioni di Gioco e Controlli
+
+### 1. Mira e Posizionamento Bilie
+- **Direzione di mira:** Cliccare e trascinare direttamente sul panno del tavolo, utilizzare lo slider *Angolo Mira* (con regolazione fine a passi di $\pm 0.2^\circ$) oppure i tasti `Freccia Sinistra` / `Freccia Destra`.
+- **Spostamento libero delle bilie (modalità Allenamento & Colpi):** Cliccare e trascinare qualsiasi bilia (Bianca, Gialla o Pallino Rosso) sul tavolo per posizionarla liberamente; i vincoli fisici impediscono automaticamente sovrapposizioni con sponde, altre bilie e birilli.
+
+### 2. Regolazione della Potenza e Tiro
+- **Caricamento potenza oscillante:** Tenere premuto il pulsante *ESEGUI TIRO* (con mouse o touch) oppure la `Barra Spaziatrice` (o il tasto `Invio` con pulsante selezionato). La stecca arretra caricando la potenza dal 5% al 100%, sosta per 0,5 secondi al massimo, quindi ritorna verso il minimo sostando altri 0,5 secondi prima di invertire nuovamente la corsa. Rilasciando il pulsante o il tasto si esegue immediatamente il tiro con la potenza raggiunta.
+- **Regolazione manuale:** È sempre possibile impostare un valore fisso tramite il cursore *Forza Impulso* (dal 5% al 100%).
+
+### 3. Effetto e Rotazione (Spin)
+- Trascinare il mirino sul selettore circolare della bilia nel riquadro *Parametri di Tiro* per spostare il punto d'impatto del cuoietto (pulsante *Centra Palla* per azzerare):
+  - **Destra / Sinistra:** Imprime rotazione laterale ($\omega_z$), modificando l'angolo di uscita sulle sponde.
+  - **Alto / Basso:** Colpo in testa (accelera il rotolamento) o sotto il centro (retro-spin e stordito).
+
+### 4. Regolamento Punteggi e Falli (5 Birilli)
+- **Obiettivo del tiro:** Colpire per prima la bilia dell'avversario (Gialla per G1, Bianca per G2/CPU) indirizzandola verso il castello centrale dei birilli o verso il pallino rosso.
+- **Punti validi:**
+  - **2 punti** per ogni birillo bianco abbattuto.
+  - **4 punti** per il birillo rosso centrale abbattuto.
+  - **3 punti** se il pallino rosso viene colpito dalla bilia avversaria.
+  - **4 punti** se il pallino rosso viene colpito di rimpallo dalla bilia battente dopo aver già toccato l'avversaria.
+- **Falli (punti assegnati all'avversario):**
+  - Mancato contatto con la bilia avversaria.
+  - Contatto con il pallino rosso prima di aver colpito la bilia avversaria.
+  - Abbattimento diretto dei birilli con la propria bilia battente.
+
+### Tabella Riassuntiva Comandi
 
 | Azione | Comando |
 | :--- | :--- |
-| **Direzione di mira** | Clic e trascinamento sul tavolo, slider dedicato oppure tasti `Freccia Sinistra` / `Freccia Destra` |
+| **Direzione di mira** | Clic e trascinamento sul panno, slider *Angolo Mira* o `Freccia Sinistra` / `Freccia Destra` |
+| **Spostamento bilie (Allenamento)** | Clic e trascinamento diretto sopra la bilia desiderata |
 | **Punto d'impatto (Effetto)** | Clic e trascinamento sul selettore circolare della bilia battente |
-| **Regolazione potenza (Slider)** | Cursore *Forza Impulso* nel pannello laterale (dal 5% al 100%) |
-| **Caricamento potenza oscillante** | Tenere premuta la `Barra Spaziatrice` (la potenza oscilla tra minimo e massimo con pausa di 0,5 secondi agli estremi) e rilasciare per eseguire il tiro |
-| **Esecuzione immediata** | Pulsante *ESEGUI TIRO* |
+| **Caricamento potenza ed esecuzione** | Tenere premuto *ESEGUI TIRO* o `Barra Spaziatrice` e rilasciare per tirare |
+| **Potenza fissa** | Cursore *Forza Impulso* nel pannello laterale (dal 5% al 100%) |
+| **Guida rapida in-app** | Pulsante *Istruzioni* nella barra superiore |
+| **Audio e Reset** | Pulsanti *Audio ON/OFF*, *Castello* (rialza birilli) e *Reset* |
 
 ---
 
@@ -62,7 +91,7 @@ Generazione audio in tempo reale tramite **Web Audio API** senza dipendenze este
 Il progetto non richiede compilazione, server backend o installazione di dipendenze locali:
 
 1. Scaricare il file `biliardo_italiana.html` dal repository.
-2. Aprirlo direttamente con qualsiasi browser moderno (Chrome, Firefox, Edge, Safari).
+2. Aprirlo direttamente con qualsiasi browser moderno (Chrome, Firefox, Edge, Safari) oppure avviarlo dalla demo online.
 
 *(Nota: la connessione Internet è utilizzata esclusivamente per il caricamento del foglio di stile Tailwind CSS e dei font tipografici via CDN).*
 

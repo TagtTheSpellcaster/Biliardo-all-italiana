@@ -384,7 +384,10 @@
         const MAX_POWER = 1.00;
         const POWER_SWEEP_RATE = 0.36; // Variazione potenza al secondo (~2.64s per corsa completa, più controllabile)
         const POWER_PAUSE_DURATION = 0.5; // 0.5 secondi di pausa agli estremi
+        const HOLD_THRESHOLD_MS = 400; // Ritardo minimo (400 ms) per attivare la variazione continua della potenza
         let spaceCharge = {
+            pending: false,
+            holdTimer: null,
             active: false,
             state: 'RISING', // 'RISING' | 'PAUSE_MAX' | 'FALLING' | 'PAUSE_MIN'
             pauseTimer: 0
@@ -1259,6 +1262,9 @@
          */
         function launchShot() {
             if (phase !== 'AIMING') return;
+            clearTimeout(spaceCharge.holdTimer);
+            spaceCharge.holdTimer = null;
+            spaceCharge.pending = false;
             spaceCharge.active = false;
 
             const cueId = (gameMode === 'training') ? 0 : currentTurn;
@@ -2381,6 +2387,9 @@
 
             document.getElementById('slider-power').addEventListener('input', (e) => {
                 // Se l'utente regola manualmente lo slider, interrompe l'eventuale carica da tastiera
+                clearTimeout(spaceCharge.holdTimer);
+                spaceCharge.holdTimer = null;
+                spaceCharge.pending = false;
                 spaceCharge.active = false;
                 shotPower = parseInt(e.target.value, 10) / 100;
                 const vMs = (shotPower * MAX_SPEED).toFixed(2);
@@ -2392,17 +2401,30 @@
                 updateTipMarkerUI();
             });
 
+            function cancelPowerCharge() {
+                clearTimeout(spaceCharge.holdTimer);
+                spaceCharge.holdTimer = null;
+                spaceCharge.pending = false;
+                spaceCharge.active = false;
+            }
+
             function startPowerCharge(sourceLabel) {
-                if (phase !== 'AIMING' || spaceCharge.active) return;
-                spaceCharge.active = true;
-                spaceCharge.pauseTimer = 0;
-                spaceCharge.state = (shotPower >= MAX_POWER - 1e-4) ? 'FALLING' : 'RISING';
-                setStatusBanner(`Caricamento potenza in corso... Rilascia ${sourceLabel} per eseguire il tiro.`);
+                if (phase !== 'AIMING' || spaceCharge.pending || spaceCharge.active) return;
+                spaceCharge.pending = true;
+                spaceCharge.holdTimer = setTimeout(() => {
+                    spaceCharge.holdTimer = null;
+                    if (!spaceCharge.pending || phase !== 'AIMING') return;
+                    spaceCharge.pending = false;
+                    spaceCharge.active = true;
+                    spaceCharge.pauseTimer = 0;
+                    spaceCharge.state = (shotPower >= MAX_POWER - 1e-4) ? 'FALLING' : 'RISING';
+                    setStatusBanner(`Caricamento potenza in corso... Rilascia ${sourceLabel} per eseguire il tiro.`);
+                }, HOLD_THRESHOLD_MS);
             }
 
             function releasePowerChargeAndShoot() {
-                if (!spaceCharge.active) return;
-                spaceCharge.active = false;
+                if (!spaceCharge.pending && !spaceCharge.active) return;
+                cancelPowerCharge();
                 if (phase === 'AIMING') {
                     launchShot();
                 }
@@ -2428,7 +2450,7 @@
             window.addEventListener('pointercancel', () => {
                 if (shootPointerActive) {
                     shootPointerActive = false;
-                    spaceCharge.active = false;
+                    cancelPowerCharge();
                 }
             });
 
@@ -2467,7 +2489,7 @@
             // Gestione finestra modale Istruzioni
             const instructionsModal = document.getElementById('instructions-modal');
             function openInstructionsModal() {
-                spaceCharge.active = false;
+                cancelPowerCharge();
                 shootPointerActive = false;
                 instructionsModal.classList.remove('hidden');
                 instructionsModal.classList.add('flex');
@@ -2549,7 +2571,7 @@
             });
 
             window.addEventListener('blur', () => {
-                spaceCharge.active = false;
+                cancelPowerCharge();
                 shootPointerActive = false;
             });
         }

@@ -1693,19 +1693,88 @@
                     ctx.fillStyle = p.isRed ? '#fca5a5' : '#ffffff';
                     ctx.fill();
                 } else {
-                    // Birillo abbattuto sdraiato sul panno
-                    const len = PIN_H * scale * (0.35 + 0.65 * p.fallProgress);
-                    const ex = px + Math.cos(p.fallAngle) * len;
-                    const ey = py + Math.sin(p.fallAngle) * len;
+                    // Birillo abbattuto sdraiato sul panno con profilo tornito 3D, base, capocchia e ombra
+                    const prog = p.fallProgress;
+                    const len = PIN_H * scale * (0.32 + 0.68 * prog);
+                    const baseR = rPx * 0.92;
+                    const waistR = rPx * 0.56;
+                    const bellyR = rPx * 0.88;
+                    const neckR = rPx * 0.44;
+                    const headR = rPx * 0.58;
 
                     ctx.save();
+                    ctx.translate(px, py);
+                    // Leggera traslazione iniziale dovuta all'urto e rotazione naturale sul panno
+                    const slideOffset = rPx * 0.65 * prog;
+                    ctx.translate(Math.cos(p.fallAngle) * slideOffset, Math.sin(p.fallAngle) * slideOffset);
+                    ctx.rotate(p.fallAngle);
+
+                    // Helper per tracciare la sagoma tornita del birillo
+                    function tracePinSilhouette() {
+                        ctx.beginPath();
+                        // Base piatta arrotondata a x = 0
+                        ctx.moveTo(0, -baseR);
+                        // Svasatura inferiore verso il collo della base
+                        ctx.bezierCurveTo(len * 0.10, -baseR, len * 0.14, -waistR, len * 0.22, -waistR);
+                        // Pancia centrale del birillo
+                        ctx.bezierCurveTo(len * 0.36, -bellyR, len * 0.58, -bellyR, len * 0.72, -neckR);
+                        // Colletto superiore e capocchia sferica fino a x = len
+                        ctx.bezierCurveTo(len * 0.79, -headR, len * 0.94, -headR, len, 0);
+                        ctx.bezierCurveTo(len * 0.94, headR, len * 0.79, headR, len * 0.72, neckR);
+                        // Lato inferiore simmetrico
+                        ctx.bezierCurveTo(len * 0.58, bellyR, len * 0.36, bellyR, len * 0.22, waistR);
+                        ctx.bezierCurveTo(len * 0.14, waistR, len * 0.10, baseR, 0, baseR);
+                        ctx.quadraticCurveTo(-baseR * 0.22, 0, 0, -baseR);
+                        ctx.closePath();
+                    }
+
+                    // 1. Ombra morbida proiettata sul panno
+                    ctx.save();
+                    ctx.translate(rPx * 0.28, rPx * 0.36);
+                    tracePinSilhouette();
+                    ctx.fillStyle = `rgba(0, 0, 0, ${0.25 + 0.20 * prog})`;
+                    ctx.fill();
+                    ctx.restore();
+
+                    // 2. Corpo tornito con gradiente cilindrico trasversale (volume 3D)
+                    tracePinSilhouette();
+                    const bodyGrad = ctx.createLinearGradient(0, -bellyR, 0, bellyR);
+                    if (p.isRed) {
+                        bodyGrad.addColorStop(0.0, '#fca5a5');
+                        bodyGrad.addColorStop(0.28, '#ef4444');
+                        bodyGrad.addColorStop(0.75, '#b91c1c');
+                        bodyGrad.addColorStop(1.0, '#7f1d1d');
+                    } else {
+                        bodyGrad.addColorStop(0.0, '#ffffff');
+                        bodyGrad.addColorStop(0.32, '#f1f5f9');
+                        bodyGrad.addColorStop(0.76, '#cbd5e1');
+                        bodyGrad.addColorStop(1.0, '#64748b');
+                    }
+                    ctx.fillStyle = bodyGrad;
+                    ctx.fill();
+
+                    // Contorno sottile per definizione sul verde del panno
+                    ctx.lineWidth = Math.max(0.8, rPx * 0.12);
+                    ctx.strokeStyle = p.isRed ? 'rgba(127, 29, 29, 0.75)' : 'rgba(71, 85, 105, 0.75)';
+                    ctx.stroke();
+
+                    // 3. Anello tornito al collo (dettaglio classico dei birilli da biliardo)
                     ctx.beginPath();
-                    ctx.moveTo(px, py);
-                    ctx.lineTo(ex, ey);
-                    ctx.strokeStyle = p.isRed ? '#dc2626' : '#e2e8f0';
-                    ctx.lineWidth = rPx * 1.35;
+                    ctx.moveTo(len * 0.72, -neckR * 0.92);
+                    ctx.quadraticCurveTo(len * 0.74, 0, len * 0.72, neckR * 0.92);
+                    ctx.strokeStyle = p.isRed ? 'rgba(127, 29, 29, 0.55)' : 'rgba(100, 116, 139, 0.55)';
+                    ctx.lineWidth = Math.max(0.9, rPx * 0.14);
+                    ctx.stroke();
+
+                    // 4. Riflesso speculare longitudinale lungo il dorso del birillo
+                    ctx.beginPath();
+                    ctx.moveTo(len * 0.08, -baseR * 0.38);
+                    ctx.bezierCurveTo(len * 0.35, -bellyR * 0.45, len * 0.62, -bellyR * 0.42, len * 0.90, -headR * 0.25);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                    ctx.lineWidth = Math.max(0.9, rPx * 0.16);
                     ctx.lineCap = 'round';
                     ctx.stroke();
+
                     ctx.restore();
                 }
             });

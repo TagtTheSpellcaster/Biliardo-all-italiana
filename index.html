@@ -2,6 +2,10 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0b0f17">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Biliardo all'Italiana 5 Birilli - Simulatore Fisico Avanzato</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -100,7 +104,10 @@
             header h1, #app-subtitle, #sound-label { display: none !important; }
             header > div:first-child > div:first-child { width: 22px; height: 22px; font-size: 10px; }
             header button, header select { padding-top: 2px !important; padding-bottom: 2px !important; padding-left: 7px !important; padding-right: 7px !important; }
-            header #scoreboard { padding: 2px 8px !important; gap: 6px !important; }
+            header #scoreboard { padding: 2px 6px !important; gap: 4px !important; }
+            header #scoreboard > span.text-slate-600 { display: none; }
+            header #scoreboard button { padding-left: 5px !important; padding-right: 5px !important; }
+            #p1-card, #p2-card { padding-left: 4px !important; padding-right: 4px !important; gap: 4px !important; }
             main { flex-direction: row !important; }
             #col-main { padding: 3px 4px !important; justify-content: flex-start !important; }
             #col-main > div:first-child { margin-bottom: 2px !important; }
@@ -195,6 +202,9 @@
             <button id="btn-toggle-sound" title="Attiva/Disattiva Effetti Sonori" class="text-xs bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 px-2.5 py-1 rounded border border-emerald-700/60 transition flex items-center gap-1.5">
                 <span id="sound-icon">🔊</span>
                 <span id="sound-label" class="hidden sm:inline">Audio ON</span>
+            </button>
+            <button id="btn-fullscreen" title="Schermo intero" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded border border-slate-700 transition">
+                ⛶
             </button>
             <button id="btn-instructions" title="Apri le istruzioni del gioco" class="text-xs bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 px-2.5 py-1 rounded border border-sky-700/60 transition font-medium">
                 Istruzioni
@@ -3148,6 +3158,27 @@
             };
             window.addEventListener('touchend', endTouch);
             window.addEventListener('touchcancel', endTouch);
+
+            // Schermo intero (nasconde barra degli indirizzi e interfaccia del browser). Richiede un gesto dell'utente.
+            const fsBtn = document.getElementById('btn-fullscreen');
+            const fsEl = document.documentElement;
+            const fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+            const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+            if (fsEnabled) {
+                fsBtn.classList.remove('hidden');
+                fsBtn.addEventListener('click', () => {
+                    if (fsActive()) {
+                        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+                    } else {
+                        const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+                        const r = req.call(fsEl, { navigationUI: 'hide' });
+                        if (r && r.catch) r.catch(() => {});
+                    }
+                });
+                const fsUpdate = () => { fsBtn.textContent = fsActive() ? '✕' : '⛶'; fsBtn.title = fsActive() ? 'Esci da schermo intero' : 'Schermo intero'; setTimeout(resizeCanvas, 150); };
+                document.addEventListener('fullscreenchange', fsUpdate);
+                document.addEventListener('webkitfullscreenchange', fsUpdate);
+            }
 
             // Telemetria: in fondo a tutto su schermi stretti / telefono in orizzontale, sotto il tavolo su desktop
             const mqCompact = window.matchMedia('(max-width: 1023px), (orientation: landscape) and (max-height: 520px)');

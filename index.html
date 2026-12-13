@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Biliardo all'Italiana 5 Birilli - Simulatore Fisico Avanzato</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -56,6 +56,86 @@
         input[type="range"]::-webkit-slider-thumb:hover {
             transform: scale(1.15);
         }
+
+        /* ===== Ottimizzazione telefono ===== */
+        /* Lente di ingrandimento per il puntamento col dito */
+        #loupe {
+            position: fixed;
+            left: 0; top: 0;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            border: 3px solid #e2e8f0;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.65), 0 0 0 1px #0f172a;
+            background: #0b0f17;
+            pointer-events: none;
+            z-index: 60;
+            display: none;
+        }
+        /* Verticale / schermi stretti: tavolo a larghezza piena, controlli subito sotto, telemetria in fondo */
+        @media (max-width: 1023px) and (orientation: portrait), (max-width: 1023px) and (min-height: 521px) {
+            #table-wrapper {
+                flex: none !important;
+                min-height: 0 !important;
+                height: calc((100vw - 24px) / 1.828 + 4px);
+            }
+            #col-main { justify-content: flex-start !important; }
+            #box-presets { flex: none !important; }
+            #presets-list { max-height: none; }
+        }
+        @media (max-width: 640px) {
+            #app-subtitle { display: none; }
+            header { padding: 6px 10px !important; gap: 6px !important; }
+            header > div { max-width: 100%; }
+            header > div:nth-child(2) { width: 100%; justify-content: space-between; }
+            header > div:nth-child(2) button { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; font-size: 12px; }
+            #scoreboard { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 6px !important; padding: 4px 8px !important; }
+            #scoreboard > span.text-slate-600 { display: none; }
+            #scoreboard button { padding: 4px 8px; }
+            #cpu-level-box { width: 100%; justify-content: space-between; }
+        }
+        /* Orizzontale su telefono: tavolo il più grande possibile, controlli in colonna laterale compatta */
+        @media (orientation: landscape) and (max-height: 520px) {
+            body { height: 100vh; height: 100dvh; min-height: 0 !important; overflow: hidden !important; }
+            header { padding: 2px 8px !important; gap: 6px !important; flex-wrap: nowrap !important; overflow: hidden; }
+            header h1, #app-subtitle, #sound-label { display: none !important; }
+            header > div:first-child > div:first-child { width: 22px; height: 22px; font-size: 10px; }
+            header button, header select { padding-top: 2px !important; padding-bottom: 2px !important; padding-left: 7px !important; padding-right: 7px !important; }
+            header #scoreboard { padding: 2px 8px !important; gap: 6px !important; }
+            main { flex-direction: row !important; }
+            #col-main { padding: 3px 4px !important; justify-content: flex-start !important; }
+            #col-main > div:first-child { margin-bottom: 2px !important; }
+            #status-banner { padding-top: 2px !important; padding-bottom: 2px !important; font-size: 11px; }
+            #table-wrapper { min-height: 0 !important; flex: 1 1 0 !important; }
+            #col-side {
+                width: clamp(196px, 27vw, 245px) !important;
+                flex: none !important;
+                height: 100% !important;
+                padding: 4px !important;
+                gap: 4px !important;
+                border-top: 0 !important;
+                border-left: 1px solid #1e293b !important;
+            }
+            #box-controls { padding: 6px !important; }
+            #box-controls > div:first-child { margin-bottom: 3px !important; }
+            #controls-grid { display: flex !important; flex-direction: column; align-items: stretch; gap: 5px !important; }
+            #tip-block, #slider-block { width: 100%; }
+            #tip-block {
+                display: grid !important;
+                grid-template-columns: 66px 1fr;
+                grid-template-areas: "ball desc" "coords desc";
+                align-items: center; column-gap: 8px; row-gap: 1px;
+            }
+            #tip-selector { grid-area: ball; width: 66px !important; height: 66px !important; }
+            #tip-coords { grid-area: coords; margin-top: 0 !important; white-space: nowrap; font-size: 9px; }
+            #tip-desc { grid-area: desc; text-align: left !important; min-height: 0 !important; }
+            #slider-block { gap: 3px !important; }
+            #shoot-hint { display: none; }
+            #controls-actions { margin-top: 5px !important; }
+            #btn-shoot { padding-top: 7px !important; padding-bottom: 7px !important; }
+            #box-presets { flex: none !important; min-height: 200px; }
+            #presets-list { max-height: none; overflow: visible; }
+            #col-side #telemetry-box { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin-top: 0 !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-slate-950 text-slate-200">
@@ -70,7 +150,7 @@
                 <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100 leading-tight">
                     BILIARDO ALL'ITALIANA <span class="text-emerald-400 font-normal">| 5 BIRILLI</span>
                 </h1>
-                <p class="text-[11px] text-slate-400">Tavolo Internazionale 284×142 cm • Motore Fisico 3D-Rotazionale 240Hz</p>
+                <p id="app-subtitle" class="text-[11px] text-slate-400">Tavolo Internazionale 284×142 cm • Motore Fisico 3D-Rotazionale 240Hz</p>
             </div>
         </div>
 
@@ -85,6 +165,18 @@
             <button id="btn-mode-pvp" class="px-3 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">
                 2 Giocatori
             </button>
+        </div>
+
+        <!-- LIVELLO CPU (visibile solo in modalità 1 vs CPU) -->
+        <div id="cpu-level-box" class="hidden items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 text-xs" title="Livello di abilità della CPU">
+            <span class="text-slate-500">Livello CPU</span>
+            <select id="cpu-level" class="bg-slate-900 text-slate-200 border border-slate-700 rounded px-1.5 py-1 text-xs focus:outline-none focus:border-emerald-500">
+                <option value="1">1 · Principiante</option>
+                <option value="2">2 · Dilettante</option>
+                <option value="3" selected>3 · Giocatore di circolo</option>
+                <option value="4">4 · Professionista</option>
+                <option value="5">5 · Campione del mondo</option>
+            </select>
         </div>
 
         <!-- SEGNA PUNTI PARTITA -->
@@ -142,11 +234,13 @@
                 <section>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-purple-400 mb-1.5">3. Effetto e Rotazione (Spin)</h3>
                     <p class="text-slate-300">
-                        Trascina il mirino rosso sulla bilia bianca nel riquadro <em>Parametri di Tiro</em> per spostare il punto d'impatto del cuoietto:
+                        Trascina il mirino rosso sulla bilia bianca nel riquadro <em>Parametri di Tiro</em>. Il cerchio tratteggiato è il limite dell'area utile (circa 2 cm dal centro). Sotto il selettore compaiono l'ora dell'orologio e il tipo di colpo.
                     </p>
                     <ul class="list-disc list-inside space-y-1 mt-1 text-slate-300">
-                        <li><strong>Destra / Sinistra:</strong> Imprime rotazione laterale (<code class="mono">ωz</code>), modificando l'angolo di rimbalzo sulle sponde (effetto a favorire o inverso).</li>
-                        <li><strong>Alto / Basso:</strong> Colpo in testa (accelera il rotolamento) o sotto il centro (retro-spin e stordito).</li>
+                        <li><strong>Effetto (destra / sinistra):</strong> rotazione sull'asse verticale (<code class="mono">ωz</code>). Dopo la sponda la bilia devia dal lato dell'effetto, allargando o stringendo l'angolo di uscita. La deviazione è massima a 90°, minore con angoli stretti, e <em>diminuisce con i colpi forti</em>. L'anteprima rosa mostra l'uscita dalla prima sponda.</li>
+                        <li><strong>Colpo (alto / basso):</strong> rotazione sull'asse orizzontale. <em>Colpo in testa</em>: la battente prosegue dopo l'urto. <em>Colpo sotto</em>: la frena, la ferma o la fa tornare indietro, soprattutto negli urti pieni. Vicino al centro: leggero colpo in testa (a scorrere, rotazione naturale) e leggero colpo sotto (mezzo colpo).</li>
+                        <li><strong>Scambio dell'effetto:</strong> all'urto l'avversaria riceve un effetto di segno opposto e molto ridotto (la traiettoria cambia in modo trascurabile). Il colpo in testa della battente dà all'avversaria un leggero colpo sotto, e viceversa. L'effetto del colpo è massimo con urto al centro e cala con urti di taglio.</li>
+                        <li><strong>Metodo dell'orologio:</strong> ore 12 = massimo colpo in testa senza effetto; ore 1-2 = effetto a destra + colpo in testa; ore 3 = massimo effetto a destra con colpo in pancia; ore 4-5 = effetto a destra + leggero colpo sotto; ore 6 = massimo colpo sotto senza effetto; ore 7-11 = lati sinistri, simmetrici. Non serve sempre il massimo: spesso bastano i punti intermedi.</li>
                     </ul>
                 </section>
                 <section>
@@ -155,6 +249,19 @@
                         <li><strong>Obiettivo:</strong> Colpire per prima la bilia dell'avversario (Gialla per G1, Bianca per G2/CPU) indirizzandola verso il castello centrale o verso il pallino rosso.</li>
                         <li><strong>Punti validi:</strong> 2 punti per ogni birillo bianco abbattuto, 4 punti per il birillo rosso centrale, 3 punti se il pallino rosso viene colpito dall'avversaria, 4 punti se colpito di rimpallo dalla battente dopo aver toccato l'avversaria.</li>
                         <li><strong>Falli (punti assegnati all'avversario):</strong> Mancato contatto con la bilia avversaria, contatto con il pallino rosso prima dell'avversaria oppure abbattimento diretto dei birilli con la propria bilia.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">5. Livelli della CPU (modalità 1 vs CPU)</h3>
+                    <p class="text-slate-300">
+                        La CPU cerca di colpire la tua bilia mandandola verso il castello o il pallino, abbattere birilli e toccare il boccino, e poi guarda dove lascia la propria bilia: "bere" significa concederti un tiro che fa punti, mentre la posizione ideale è dietro al castello rispetto alla tua bilia (in copertura). Sceglie potenza ed effetti simulando i tiri con la stessa fisica del gioco.
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 mt-1 text-slate-300">
+                        <li><strong>1 · Principiante:</strong> tira alla tua bilia senza guardare birilli e pallino. Nessun effetto, nessuna copertura, molti errori.</li>
+                        <li><strong>2 · Dilettante:</strong> sceglie il tiro che rende di più, senza effetti e senza pensare a dove resta.</li>
+                        <li><strong>3 · Giocatore di circolo:</strong> usa colpo in testa/sotto ed effetti semplici e cerca di non lasciare tiri facili, con una valutazione approssimativa.</li>
+                        <li><strong>4 · Professionista:</strong> ricerca ampia anche di sponda, tutti gli effetti, controlla la risposta migliore dell'avversario sui tiri più promettenti. Rari errori.</li>
+                        <li><strong>5 · Campione del mondo:</strong> nessun errore di esecuzione. Cerca sempre un tiro che fa punto, senza concederti risposte (anche di sponda), con la bilia in copertura. Può impiegare qualche secondo a calcolare.</li>
                     </ul>
                 </section>
             </div>
@@ -170,7 +277,7 @@
     <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
 
         <!-- COLONNA SINISTRA / CENTRALE: TAVOLO DA BILIARDO & TELEMETRIA -->
-        <div class="flex-1 min-h-0 flex flex-col justify-between p-2.5 sm:p-3.5 bg-slate-950 relative overflow-hidden">
+        <div id="col-main" class="flex-1 min-h-0 flex flex-col justify-between p-2.5 sm:p-3.5 bg-slate-950 relative overflow-hidden">
             
             <!-- BANNER INFORMATIVO / NOTIFICHE PUNTEGGIO & FALLI -->
             <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-1.5">
@@ -189,7 +296,7 @@
             </div>
 
             <!-- TELEMETRIA FISICA IN TEMPO REALE -->
-            <div class="shrink-0 mt-1.5 bg-slate-900/80 border border-slate-800 rounded-lg p-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+            <div id="telemetry-box" class="shrink-0 mt-1.5 bg-slate-900/80 border border-slate-800 rounded-lg p-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                 <div class="bg-slate-950/70 px-2.5 py-1.5 rounded border border-slate-800/80">
                     <div class="text-[10px] uppercase tracking-wider text-slate-500">Velocità Lineare</div>
                     <div id="tel-vel" class="mono text-xs sm:text-sm font-semibold text-sky-400 mt-0.5">0.00 m/s</div>
@@ -217,10 +324,10 @@
         </div>
 
         <!-- PANNELLO DESTRO: CONTROLLI TIRO, EFFETTO BILIA & COLPI SPETTACOLARI -->
-        <aside class="w-full lg:w-[375px] xl:w-[390px] lg:h-full min-h-0 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-3 flex flex-col gap-2.5 overflow-y-auto">
+        <aside id="col-side" class="w-full lg:w-[375px] xl:w-[390px] lg:h-full min-h-0 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-3 flex flex-col gap-2.5 overflow-y-auto">
             
             <!-- SEZIONE 1: CONTROLLO STECCA (PUNTO D'IMPATTO, FORZA, ANGOLO) -->
-            <div class="shrink-0 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <div id="box-controls" class="shrink-0 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-sky-400"></span> Parametri di Tiro
@@ -230,25 +337,30 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-12 gap-2.5 items-center">
+                <div id="controls-grid" class="grid grid-cols-12 gap-2.5 items-center">
                     <!-- SELETTORE PUNTO D'IMPATTO SULLA BILIA (CUE BALL TIP) -->
-                    <div class="col-span-5 flex flex-col items-center">
-                        <div class="relative w-20 h-20 rounded-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-400 shadow-inner border-2 border-slate-600 flex items-center justify-center cursor-crosshair" id="tip-selector">
+                    <div id="tip-block" class="col-span-5 flex flex-col items-center">
+                        <div class="relative w-24 h-24 rounded-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-400 shadow-inner border-2 border-slate-600 flex items-center justify-center cursor-crosshair" id="tip-selector">
                             <!-- Linee guida assi -->
                             <div class="absolute w-full h-[1px] bg-slate-400/50 pointer-events-none"></div>
                             <div class="absolute h-full w-[1px] bg-slate-400/50 pointer-events-none"></div>
-                            <!-- Cerchio limite miscast (75% raggio) -->
-                            <div class="w-14 h-14 rounded-full border border-dashed border-rose-500/40 pointer-events-none"></div>
+                            <!-- Cerchio limite dell'area utile (2 cm dal centro ≈ 65% del raggio) -->
+                            <div class="rounded-full border border-dashed border-rose-500/50 pointer-events-none" style="width:65%;height:65%"></div>
+                            <!-- Numeri dell'orologio (metodo dell'orologio), generati da JS -->
+                            <div id="tip-clock" class="absolute inset-0 pointer-events-none"></div>
                             <!-- Mirino punto d'impatto -->
                             <div id="tip-marker" class="w-3 h-3 rounded-full bg-rose-600 border-2 border-white shadow-md absolute pointer-events-none" style="left: 50%; top: 50%; transform: translate(-50%, -50%);"></div>
                         </div>
                         <div class="text-[10px] text-slate-400 mt-1 text-center mono" id="tip-coords">
                             X: 0.00 | Y: 0.00
                         </div>
+                        <div class="text-[10px] text-sky-300 mt-0.5 text-center leading-tight min-h-[2.4em]" id="tip-desc">
+                            Centro bilia: nessun effetto
+                        </div>
                     </div>
 
                     <!-- SLIDERS ANGOLO E FORZA -->
-                    <div class="col-span-7 flex flex-col gap-2">
+                    <div id="slider-block" class="col-span-7 flex flex-col gap-2">
                         <div>
                             <div class="flex justify-between text-xs mb-0.5">
                                 <span class="text-slate-400">Angolo Mira</span>
@@ -267,7 +379,7 @@
                                 <span id="val-power" class="mono font-semibold text-amber-400">5% (0.30 m/s)</span>
                             </div>
                             <input type="range" id="slider-power" min="5" max="100" step="1" value="5" class="w-full">
-                            <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">
+                            <div id="shoot-hint" class="text-[10px] text-slate-400 mt-0.5 leading-tight">
                                 Tieni premuto ESEGUI TIRO o [Spazio] e rilascia
                             </div>
                         </div>
@@ -275,18 +387,15 @@
                 </div>
 
                 <!-- PULSANTE ESECUZIONE TIRO & RIPOSIZIONA BIRILLI -->
-                <div class="mt-2.5 flex gap-2">
+                <div id="controls-actions" class="mt-2.5 flex gap-2">
                     <button id="btn-shoot" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold py-2 px-3 rounded-lg shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2 text-xs sm:text-sm select-none">
                         <span>ESEGUI TIRO</span>
-                    </button>
-                    <button id="btn-rerack-pins" title="Rialza Birilli" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 text-xs font-medium transition">
-                        Castello
                     </button>
                 </div>
             </div>
 
             <!-- SEZIONE 2: ESEMPI DI COLPI SPETTACOLARI (PRESET) -->
-            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex-1 min-h-0 flex flex-col">
+            <div id="box-presets" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex-1 min-h-0 flex flex-col">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span> Colpi Spettacolari (Repertorio)
@@ -325,6 +434,9 @@
         </aside>
     </main>
 
+    <!-- LENTE DI INGRANDIMENTO PER IL PUNTAMENTO TOUCH -->
+    <canvas id="loupe" width="120" height="120" aria-hidden="true"></canvas>
+
     <!-- SCRIPT MOTORE FISICO, REGOLE E RENDERING -->
     <script>
     (function() {
@@ -335,6 +447,7 @@
          * 1. COSTANTI FISICHE E DIMENSIONI UFFICIALI TAVOLO INTERNAZIONALE (METRI)
          * ============================================================================
          */
+        const hyp = (a, b) => Math.sqrt(a * a + b * b); // più veloce di Math.hypot nei percorsi caldi
         const TABLE_W = 2.84;           // Lunghezza campo di gioco (m)
         const TABLE_H = 1.42;           // Larghezza campo di gioco (m)
         const BALL_R = 0.03075;         // Raggio bilia standard 61.5 mm -> 30.75 mm (m)
@@ -353,10 +466,19 @@
         const E_BALL = 0.94;            // Coefficiente di restituzione urto bilia-bilia
         const MU_BALL_BALL = 0.06;      // Attrito tangenziale urto bilia-bilia (throw / trasferimento spin)
         const E_CUSHION = 0.78;         // Coefficiente restituzione base sponda in gomma
-        const MU_CUSHION = 0.22;        // Attrito gomma sponda (conversione side-spin in deviazione angolare)
+        const MU_CUSHION = 0.39;        // Attrito gomma sponda a bassa velocità normale (conversione effetto -> deviazione)
+        const V_CUSHION = 0.85;         // Velocità normale (m/s) oltre la quale l'attrito efficace si dimezza: colpi forti = deviazione minore
+
+        // Punto d'impatto sulla bilia (normalizzato al raggio). 2 cm / 30,75 mm ≈ 0,65: limite dell'area utile
+        const MAX_TIP = 0.65;
+        // Rapporto ω·R / v per un colpo con stecca orizzontale: 2,5 · (scostamento dal centro / R)
+        const TOP_SPIN_GAIN = 2.5;      // colpo in testa / sotto (asse orizzontale)
+        const SIDE_SPIN_GAIN = 1.85;    // effetto laterale (asse verticale), ridotto da deflessione e grip della stecca
 
         const MAX_SPEED = 6.0;          // Velocità massima tiro (m/s)
         const SUBSTEPS = 8;             // Sub-step per frame -> ~480 Hz effettivi a 60fps
+        const FIXED_DT = (1 / 60) / SUBSTEPS; // Passo fisico fisso (s)
+        let physicsAccumulator = 0;
 
         /**
          * ============================================================================
@@ -376,7 +498,7 @@
         // Parametri controllo tiro UI
         let aimAngle = 0;          // Radianti
         let shotPower = 0.05;      // Potenza iniziale al minimo (5%)
-        let tipOffset = { x: 0, y: 0 }; // Normalizzato [-0.75 .. +0.75] rispetto a R
+        let tipOffset = { x: 0, y: 0 }; // Normalizzato al raggio R, modulo massimo MAX_TIP (0.65 = 2 cm)
         let soundEnabled = true;   // Suono attivo per default
 
         // Stato caricamento potenza con barra spaziatrice (Spacebar charge cycle)
@@ -714,9 +836,9 @@
             },
             {
                 id: 'stordito',
-                name: '5. Stordito / Colpo in Testa',
+                name: '5. Stordito / Colpo Sotto',
                 tag: 'Controllo',
-                desc: 'Colpo secco calibrato sotto il centro (retro-spin): la battente arriva sull\'impatto in regime di puro strisciamento (ωxy ≈ 0), trasferisce tutta l\'energia cinetica all\'avversaria attraverso il castello e resta immobile sul posto.',
+                desc: 'Colpo secco leggermente sotto il centro (leggero colpo sotto): la battente arriva sull\'impatto con rotazione quasi nulla (ωxy ≈ 0), trasferisce tutta l\'energia cinetica all\'avversaria attraverso il castello e resta ferma sul posto.',
                 cueBall: 0,
                 balls: [
                     { x: 0.88, y: 0.71 }, // Bianca perfettamente in asse con gialla e castello
@@ -726,7 +848,7 @@
                 angleDeg: 0.0,
                 power: 0.62,
                 tipX: 0.0,
-                tipY: -0.36,
+                tipY: -0.08,
                 searchBounds: {
                     angleMin: -1.5,
                     angleMax: 1.5,
@@ -781,7 +903,7 @@
                 for (let b of balls) {
                     stepBallPhysics(b, dt);
                     handleCushionCollisions(b);
-                    if (Math.hypot(b.vx, b.vy) > 0 || Math.abs(b.wz) > 0) anyMoving = true;
+                    if (hyp(b.vx, b.vy) > 0 || Math.abs(b.wz) > 0) anyMoving = true;
                 }
                 handleBallCollisions();
                 handlePinCollisions();
@@ -899,68 +1021,64 @@
          * 5. MOTORE FISICO 3D-ROTAZIONALE (STRISCIAMENTO -> ROTOLAMENTO & SPONDE)
          * ============================================================================
          */
-        function strikeCueBall(ball, angleRad, powerNorm, tipX, tipY) {
+        /**
+         * Imprime velocità e rotazioni iniziali alla bilia battente (nessun effetto collaterale sullo stato globale).
+         *   tipY > 0: colpo in testa (top-spin)   | tipY < 0: colpo sotto (retro)
+         *   tipX > 0: effetto a destra            | tipX < 0: effetto a sinistra
+         * Stecca orizzontale, sfera piena: ω·R = (5/2) · v · (h / R) con h scostamento dal centro.
+         *   - tipY = 0      -> strisciamento puro (ω = 0)
+         *   - tipY ≈ 0.4    -> rotolamento naturale (ω·R = v): "leggero colpo in testa" o colpo a scorrere
+         *   - tipY < 0      -> rotazione inversa rispetto al moto (colpo sotto, la bilia frena o torna indietro)
+         */
+        function applyCueStrike(ball, angleRad, powerNorm, tipX, tipY) {
+            // Il punto d'impatto resta entro il cerchio utile (2 cm dal centro)
+            const mag = hyp(tipX, tipY);
+            if (mag > MAX_TIP) {
+                tipX = (tipX / mag) * MAX_TIP;
+                tipY = (tipY / mag) * MAX_TIP;
+            }
+
             const v0 = powerNorm * MAX_SPEED;
             const dirX = Math.cos(angleRad);
             const dirY = Math.sin(angleRad);
-            // Vettore perpendicolare sinistro sul piano del tavolo
-            const perpX = -dirY;
-            const perpY = dirX;
 
             ball.vx = dirX * v0;
             ball.vy = dirY * v0;
 
-            // Rotazione naturale di puro rotolamento corrispondente a v0:
-            // Nel punto di contatto con il panno (z = -R): v_contact = v + omega x (0, 0, -R)
-            // v_contact_x = vx - wy * R = 0  =>  wy = vx / R
-            // v_contact_y = vy + wx * R = 0  =>  wx = -vy / R
-            const naturalWy = ball.vx / BALL_R;
-            const naturalWx = -ball.vy / BALL_R;
+            // Rotazione longitudinale (asse orizzontale), proporzionale a tipY senza discontinuità.
+            // Convenzione di contatto col panno: u_x = vx - wy*R, u_y = vy + wx*R (rotolamento: wy = vx/R, wx = -vy/R)
+            const along = (v0 / BALL_R) * TOP_SPIN_GAIN * tipY;
+            ball.wy = dirX * along;
+            ball.wx = -dirY * along;
 
-            // Colpo sopra/sotto il centro (tipY): aggiunge top-spin (+tipY) o back-spin (-tipY)
-            // Impulso eccentrico: dOmega = (5 / (2 * R)) * v0 * tipY * factor
-            const topSpinFactor = tipY * 2.35;
-            const forwardSpin = (v0 / BALL_R) * (1.0 + topSpinFactor);
+            // Rotazione laterale (asse verticale). tipX > 0 = destra rispetto alla linea di tiro -> wz < 0
+            ball.wz = -tipX * (v0 / BALL_R) * SIDE_SPIN_GAIN;
+        }
 
-            ball.wy = dirX * forwardSpin;
-            ball.wx = -dirY * forwardSpin;
-
-            // Se tipY === 0 (colpo al centro), la bilia parte in strisciamento puro (omega_xy = 0)
-            if (Math.abs(tipY) < 0.02) {
-                ball.wx = 0;
-                ball.wy = 0;
-            } else if (tipY > 0) {
-                // Colpo in testa: accelera la transizione al rotolamento
-                ball.wy = naturalWy * (1 + tipY * 1.4);
-                ball.wx = naturalWx * (1 + tipY * 1.4);
-            } else {
-                // Colpo sotto (retro): rotazione inversa rispetto al moto
-                ball.wy = naturalWy * (tipY * 2.4);
-                ball.wx = naturalWx * (tipY * 2.4);
-            }
-
-            // Effetto laterale (side spin wz):
-            // tipX > 0 (destra rispetto alla linea di tiro) -> spin orario (wz < 0 in coordinate canvas Y-down)
-            ball.wz = -tipX * (v0 / BALL_R) * 1.85;
+        function strikeCueBall(ball, angleRad, powerNorm, tipX, tipY) {
+            applyCueStrike(ball, angleRad, powerNorm, tipX, tipY);
             ball.trail = [{ x: ball.x, y: ball.y }];
             trailOpacity = 1.0;
             fadingTrails = false;
         }
 
         function stepBallPhysics(b, dt) {
-            const speed = Math.hypot(b.vx, b.vy);
-            if (speed < 1e-4 && Math.abs(b.wz) < 1e-3) {
-                b.vx = 0; b.vy = 0; b.wx = 0; b.wy = 0; b.wz = 0;
-                b.regime = 'FERMA';
-                return;
-            }
+            const speed = hyp(b.vx, b.vy);
 
             // Velocità relativa del punto di contatto bilia-panno:
             // u_x = vx - wy * R
             // u_y = vy + wx * R
             const ux = b.vx - b.wy * BALL_R;
             const uy = b.vy + b.wx * BALL_R;
-            const slipSpeed = Math.hypot(ux, uy);
+            const slipSpeed = hyp(ux, uy);
+
+            // Bilia ferma solo se non ha né velocità né strisciamento residuo: una bilia con retro-spin
+            // che inverte il moto passa per v = 0 ma deve proseguire (colpo sotto / stordito).
+            if (speed < 1e-4 && slipSpeed < 0.015 && Math.abs(b.wz) < 1e-3) {
+                b.vx = 0; b.vy = 0; b.wx = 0; b.wy = 0; b.wz = 0;
+                b.regime = 'FERMA';
+                return;
+            }
 
             if (slipSpeed > 0.015) {
                 // REGIME DI STRISCIAMENTO (SLIDING)
@@ -1013,83 +1131,67 @@
             b.y += b.vy * dt;
 
             // Registrazione punti scia
-            if (b.trail.length === 0 || Math.hypot(b.x - b.trail[b.trail.length - 1].x, b.y - b.trail[b.trail.length - 1].y) > 0.015) {
+            if (!isHeadlessSimulation && (b.trail.length === 0 || hyp(b.x - b.trail[b.trail.length - 1].x, b.y - b.trail[b.trail.length - 1].y) > 0.015)) {
                 b.trail.push({ x: b.x, y: b.y });
                 if (b.trail.length > 260) b.trail.shift();
             }
         }
 
         /**
-         * Collisione elastica con attrito gomma contro le 4 sponde:
-         * Converte parte dello spin laterale (wz) in impulso tangenziale lungo la sponda,
-         * riproducendo fedelmente "l'effetto a favorire" e "l'effetto inverso".
+         * Rimbalzo contro una sponda con attrito di Coulomb sul punto di contatto.
+         *   (nx, ny) = normale della sponda rivolta verso l'interno del tavolo, t = (-ny, nx) tangente.
+         * Velocità di scorrimento del punto di contatto: s = vt - wz·R.
+         * L'impulso tangenziale j (per unità di massa) si oppone a s, ha massimo μ·(1+e)·vn e cambia sia la
+         * velocità lungo la sponda sia lo spin laterale (Δwz = -2.5·j/R): è questo a far deviare la bilia
+         * nel verso dell'effetto. μ decresce con la velocità normale: colpi forti -> deviazione minore,
+         * colpi lenti -> deviazione maggiore. A 90° l'effetto è massimo; con angoli stretti la
+         * componente normale è piccola e la deviazione si riduce.
+         * Ritorna la velocità normale d'impatto (0 se non c'è stato contatto).
          */
+        function cushionBounce(b, nx, ny) {
+            const vn = -(b.vx * nx + b.vy * ny);
+            if (vn <= 0) return 0;
+            const tx = -ny, ty = nx;
+            const vt = b.vx * tx + b.vy * ty;
+            const slip = vt - b.wz * BALL_R;
+
+            const muEff = MU_CUSHION / (1 + vn / V_CUSHION);
+            const jMax = muEff * (1 + E_CUSHION) * vn;
+            // Regime di aderenza (slip piccolo: j = slip/3.5) raccordato in modo continuo al regime di scorrimento (j = jMax)
+            const j = -Math.sign(slip) * jMax * Math.tanh(Math.abs(slip) / (3.5 * jMax + 1e-9));
+
+            const vtNew = vt + j;
+            const vnNew = E_CUSHION * vn;
+            b.vx = nx * vnNew + tx * vtNew;
+            b.vy = ny * vnNew + ty * vtNew;
+            b.wz -= (2.5 * j) / BALL_R;
+
+            // Rotazione nell'asse del moto normale riallineata al rotolamento (altezza di contatto della gomma)
+            if (nx !== 0) b.wy = b.vx / BALL_R;
+            else b.wx = -b.vy / BALL_R;
+            return vn;
+        }
+
         function handleCushionCollisions(b) {
-            let hitCushion = false;
             let maxNormalSpeed = 0;
 
-            // Sponda Sinistra (x = BALL_R) -> Normale (1, 0), Tangente lungo Y
-            if (b.x < BALL_R) {
+            if (b.x < BALL_R) {                       // sponda sinistra
                 b.x = BALL_R;
-                const vn = -b.vx;
-                if (vn > 0) {
-                    hitCushion = true;
-                    maxNormalSpeed = Math.max(maxNormalSpeed, vn);
-                    // Velocità tangenziale superficie nel punto di contatto (-R, 0): vt_surf = vy - wz * R
-                    const vtSurf = b.vy - b.wz * BALL_R;
-                    const impulseT = -MU_CUSHION * (1 + E_CUSHION) * vn * Math.sign(vtSurf) * Math.min(1, Math.abs(vtSurf) / (vn + 0.4));
-                    b.vx = vn * E_CUSHION;
-                    b.vy += impulseT * 0.65;
-                    b.wz -= (impulseT / BALL_R) * 0.85;
-                    b.wy = b.vx / BALL_R;
-                }
-            }
-            // Sponda Destra (x = TABLE_W - BALL_R) -> Normale (-1, 0)
-            else if (b.x > TABLE_W - BALL_R) {
+                maxNormalSpeed = Math.max(maxNormalSpeed, cushionBounce(b, 1, 0));
+            } else if (b.x > TABLE_W - BALL_R) {      // sponda destra
                 b.x = TABLE_W - BALL_R;
-                const vn = b.vx;
-                if (vn > 0) {
-                    hitCushion = true;
-                    maxNormalSpeed = Math.max(maxNormalSpeed, vn);
-                    const vtSurf = b.vy + b.wz * BALL_R;
-                    const impulseT = -MU_CUSHION * (1 + E_CUSHION) * vn * Math.sign(vtSurf) * Math.min(1, Math.abs(vtSurf) / (vn + 0.4));
-                    b.vx = -vn * E_CUSHION;
-                    b.vy += impulseT * 0.65;
-                    b.wz += (impulseT / BALL_R) * 0.85;
-                    b.wy = b.vx / BALL_R;
-                }
+                maxNormalSpeed = Math.max(maxNormalSpeed, cushionBounce(b, -1, 0));
             }
 
-            // Sponda Superiore (y = BALL_R) -> Normale (0, 1)
-            if (b.y < BALL_R) {
+            if (b.y < BALL_R) {                       // sponda superiore
                 b.y = BALL_R;
-                const vn = -b.vy;
-                if (vn > 0) {
-                    hitCushion = true;
-                    maxNormalSpeed = Math.max(maxNormalSpeed, vn);
-                    const vtSurf = b.vx + b.wz * BALL_R;
-                    const impulseT = -MU_CUSHION * (1 + E_CUSHION) * vn * Math.sign(vtSurf) * Math.min(1, Math.abs(vtSurf) / (vn + 0.4));
-                    b.vy = vn * E_CUSHION;
-                    b.vx += impulseT * 0.65;
-                    b.wz += (impulseT / BALL_R) * 0.85;
-                    b.wx = -b.vy / BALL_R;
-                }
-            }
-            // Sponda Inferiore (y = TABLE_H - BALL_R) -> Normale (0, -1)
-            else if (b.y > TABLE_H - BALL_R) {
+                maxNormalSpeed = Math.max(maxNormalSpeed, cushionBounce(b, 0, 1));
+            } else if (b.y > TABLE_H - BALL_R) {      // sponda inferiore
                 b.y = TABLE_H - BALL_R;
-                const vn = b.vy;
-                if (vn > 0) {
-                    hitCushion = true;
-                    maxNormalSpeed = Math.max(maxNormalSpeed, vn);
-                    const vtSurf = b.vx - b.wz * BALL_R;
-                    const impulseT = -MU_CUSHION * (1 + E_CUSHION) * vn * Math.sign(vtSurf) * Math.min(1, Math.abs(vtSurf) / (vn + 0.4));
-                    b.vy = -vn * E_CUSHION;
-                    b.vx += impulseT * 0.65;
-                    b.wz -= (impulseT / BALL_R) * 0.85;
-                    b.wx = -b.vy / BALL_R;
-                }
+                maxNormalSpeed = Math.max(maxNormalSpeed, cushionBounce(b, 0, -1));
             }
+
+            const hitCushion = maxNormalSpeed > 0;
 
             if (hitCushion && phase === 'SIMULATING' && shotEvents) {
                 playCushionImpactSound(maxNormalSpeed);
@@ -1098,6 +1200,7 @@
             if (hitCushion && shotEvents && b.id === shotEvents.cueBallId && !shotEvents.hitTargetBall) {
                 shotEvents.cushionHitsBeforeTarget++;
             }
+            return hitCushion;
         }
 
         /**
@@ -1111,7 +1214,7 @@
                     const b2 = balls[j];
                     const dx = b2.x - b1.x;
                     const dy = b2.y - b1.y;
-                    const dist = Math.hypot(dx, dy);
+                    const dist = hyp(dx, dy);
 
                     if (dist < minDist && dist > 1e-7) {
                         const nx = dx / dist;
@@ -1138,18 +1241,20 @@
                             b2.vx += jImp * nx;
                             b2.vy += jImp * ny;
 
-                            // Effetto tangenziale (throw) dovuto alla differenza di spin verticale wz
-                            const relSpinT = (b1.wz + b2.wz) * BALL_R;
-                            const throwImp = MU_BALL_BALL * jImp * Math.tanh(relSpinT * 0.4);
-                            b1.vx -= throwImp * tx;
-                            b1.vy -= throwImp * ty;
-                            b2.vx += throwImp * tx;
-                            b2.vy += throwImp * ty;
-
-                            // Trasferimento parziale di wz
-                            const avgWz = (b1.wz + b2.wz) * 0.12;
-                            b1.wz -= avgWz;
-                            b2.wz -= avgWz;
+                            // Scambio dell'effetto: attrito di Coulomb sul punto di contatto. Le superfici
+                            // dei due punti di contatto scorrono con velocità (wz1 + wz2)·R lungo la tangente.
+                            // L'impulso j (max μ·jImp) devia di poco entrambe le bilie e fa variare wz di
+                            // -2.5·j/R in ENTRAMBE: la battente perde parte dell'effetto e l'avversaria
+                            // ne riceve uno di segno opposto, molto ridotto.
+                            const slipSpin = (b1.wz + b2.wz) * BALL_R;
+                            const jMaxBB = MU_BALL_BALL * jImp;
+                            const jT = Math.sign(slipSpin) * jMaxBB * Math.tanh(Math.abs(slipSpin) / (7 * jMaxBB + 1e-9));
+                            b1.vx -= jT * tx;
+                            b1.vy -= jT * ty;
+                            b2.vx += jT * tx;
+                            b2.vy += jT * ty;
+                            b1.wz -= (2.5 * jT) / BALL_R;
+                            b2.wz -= (2.5 * jT) / BALL_R;
 
                             // Effetto sonoro urto bilia-bilia (solo durante la simulazione visiva)
                             if (phase === 'SIMULATING' && shotEvents) {
@@ -1200,14 +1305,14 @@
         function handlePinCollisions() {
             const hitDist = BALL_R + PIN_R;
             for (let b of balls) {
-                const bSpeed = Math.hypot(b.vx, b.vy);
+                const bSpeed = hyp(b.vx, b.vy);
                 if (bSpeed < 0.02) continue;
 
                 for (let p of pins) {
                     if (p.fallen) continue;
                     const dx = p.x - b.x;
                     const dy = p.y - b.y;
-                    const dist = Math.hypot(dx, dy);
+                    const dist = hyp(dx, dy);
 
                     if (dist < hitDist) {
                         p.fallen = true;
@@ -1235,7 +1340,7 @@
                             if (p2.fallen || p2.id === p.id) continue;
                             const pdx = p2.x - p.x;
                             const pdy = p2.y - p.y;
-                            const pdist = Math.hypot(pdx, pdy);
+                            const pdist = hyp(pdx, pdy);
                             if (pdist < PIN_H * 0.95) {
                                 const align = (pdx * fallDirX + pdy * fallDirY) / pdist;
                                 if (align > 0.62) {
@@ -1285,7 +1390,7 @@
             };
 
             strikeCueBall(balls[cueId], aimAngle, shotPower, tipOffset.x, tipOffset.y);
-            playCueStrikeSound(shotPower, Math.hypot(tipOffset.x, tipOffset.y));
+            playCueStrikeSound(shotPower, hyp(tipOffset.x, tipOffset.y));
             phase = 'SIMULATING';
             trailOpacity = 1.0;
             fadingTrails = false;
@@ -1363,28 +1468,558 @@
             }
         }
 
+        /**
+         * ============================================================================
+         * 6b. TATTICA CPU A 5 LIVELLI (da Principiante a Campione del mondo)
+         * ============================================================================
+         * Ragionamento di un giocatore esperto, eseguito con la stessa fisica del gioco:
+         *   1. Il punto è del tiro in cui la bilia AVVERSARIA, spinta dalla battente, abbatte birilli o
+         *      tocca il pallino. Si cerca quindi la direzione di partenza dell'avversaria (verso il castello,
+         *      un birillo o il pallino, anche di sponda) e da questa si ricava il punto di mira (bilia fantasma).
+         *   2. Ogni candidato (angolo, potenza, colpo/effetto) è simulato con il motore reale a passo fisso,
+         *      identico a quello della partita: il risultato previsto è quello che poi accade.
+         *   3. Si valuta anche dove resta la propria bilia: "bere" significa lasciare all'avversario un tiro che
+         *      porta punti. La copertura ideale è dietro al castello rispetto alla bilia avversaria.
+         *   4. I livelli differiscono per ampiezza della ricerca, uso di potenza/effetti, attenzione alla
+         *      copertura ed errore di esecuzione.
+         */
+        const CPU_LEVELS = {
+            1: {
+                name: 'Principiante',
+                desc: 'Tira alla bilia avversaria senza guardare birilli o pallino. Non conosce effetti né copertura. Sbaglia spesso.',
+                mode: 'naive', errAngle: 3.0, errPower: 0.2, errTip: 0
+            },
+            2: {
+                name: 'Dilettante',
+                desc: 'Cerca di mandare l\'avversaria verso il castello e sceglie il tiro che vale più punti, senza effetti e senza pensare a dove resta la sua bilia.',
+                mode: 'search', timeMs: 400, maxSims: 70, aimOffsets: [0], powersA: [0.4, 0.6, 0.8], tips: 'none', refineTop: 0,
+                cover: 'none', coverWeight: 0, errAngle: 1.2, errPower: 0.08, errTip: 0, blunder: 0.25
+            },
+            3: {
+                name: 'Giocatore di circolo',
+                desc: 'Usa colpo in testa e sotto ed effetti semplici, prova a non lasciare tiri facili e a coprirsi, ma valuta la copertura solo in modo approssimativo.',
+                mode: 'search', timeMs: 900, maxSims: 260, aimOffsets: [0, -0.016, 0.016], powersA: [0.35, 0.55, 0.75], powersB: [0.3, 0.45, 0.6, 0.75, 0.9],
+                tips: 'basic', refineTop: 3, cover: 'geom', coverWeight: 1.6, errAngle: 0.45, errPower: 0.04, errTip: 0.03, blunder: 0.1
+            },
+            4: {
+                name: 'Professionista',
+                desc: 'Ricerca ampia con tiri di sponda, tutta la gamma di effetti e verifica la risposta migliore dell\'avversario sui tiri più promettenti. Rari errori di esecuzione.',
+                mode: 'search', timeMs: 3500, maxSims: 3000, aimOffsets: [0, -0.016, 0.016], powersA: [0.3, 0.45, 0.6, 0.8], powersB: [0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.9],
+                tips: 'full', refineTop: 16, cueBanks: true, targetBanks: true, cover: 'sim', ideal: true, coverWeight: 1.5, threatTop: 60, threatSweep: 3,
+                threatPowers: [0.35, 0.6, 0.85, 0.97], threatBanks: false, errAngle: 0.05, errPower: 0.006, errTip: 0.008, robustK: 4, blunder: 0
+            },
+            5: {
+                name: 'Campione del mondo',
+                desc: 'Calcolo esatto: non sbaglia l\'esecuzione. Cerca sempre il tiro che fa punto, non concede risposte (compresi i tiri di sponda) e lascia la bilia coperta.',
+                mode: 'search', timeMs: 7000, maxSims: 30000, aimOffsets: [0, -0.016, 0.016, -0.03, 0.03],
+                powersA: [0.25, 0.35, 0.5, 0.65, 0.8, 0.95], powersB: [0.2, 0.28, 0.36, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95],
+                tips: 'full', refineTop: 60, cueBanks: true, cueBanksAll: true, targetBanks: true, angleRefine: true, cover: 'sim', coverWeight: 1, ideal: true,
+                threatTop: 150, threatSweep: 1.5, threatPowers: [0.3, 0.55, 0.8, 0.97], threatOffsets: [0, -0.016, 0.016, -0.03, 0.03], threatBanks: true, errAngle: 0, errPower: 0, errTip: 0, blunder: 0
+            }
+        };
+        let cpuLevel = 3;
+        let cpuJobToken = 0;
+
+        function cpuPinList() {
+            const cx = TABLE_W / 2, cy = TABLE_H / 2;
+            return [
+                { x: cx, y: cy, v: 4 },
+                { x: cx, y: cy - PIN_DIST, v: 2 },
+                { x: cx, y: cy + PIN_DIST, v: 2 },
+                { x: cx - PIN_DIST, y: cy, v: 2 },
+                { x: cx + PIN_DIST, y: cy, v: 2 }
+            ];
+        }
+
+        function distPointSegment(px, py, ax, ay, bx, by) {
+            const dx = bx - ax, dy = by - ay;
+            const l2 = dx * dx + dy * dy;
+            let t = l2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0;
+            t = Math.max(0, Math.min(1, t));
+            return hyp(px - (ax + t * dx), py - (ay + t * dy));
+        }
+
+        // Percorso della bilia (centro) libero da birilli e, se indicato, dal pallino
+        function cpuPathClear(ax, ay, bx, by, pal) {
+            const lim = BALL_R + PIN_R + 0.002;
+            for (const p of cpuPinList()) {
+                if (distPointSegment(p.x, p.y, ax, ay, bx, by) < lim) return false;
+            }
+            if (pal && distPointSegment(pal.x, pal.y, ax, ay, bx, by) < 2 * BALL_R + 0.002) return false;
+            return true;
+        }
+
+        function gauss() {
+            let u = 0, v = 0;
+            while (u === 0) u = Math.random();
+            while (v === 0) v = Math.random();
+            return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        }
+
+        /**
+         * Simula un tiro con il motore reale a passo fisso. pos[i] = {x,y} della bilia con id i (0 bianca, 1 gialla, 2 pallino).
+         * Ritorna esito regolamentare e posizioni finali. Non altera lo stato di gioco.
+         */
+        function simulateShot(pos, cueId, angle, power, tipX, tipY, stopOnFoul) {
+            const sb = balls, sp = pins, sph = phase, se = shotEvents, shl = isHeadlessSimulation;
+            isHeadlessSimulation = true;
+            balls = [
+                createBall(0, '', '', '', pos[0].x, pos[0].y),
+                createBall(1, '', '', '', pos[1].x, pos[1].y),
+                createBall(2, '', '', '', pos[2].x, pos[2].y)
+            ];
+            resetPins();
+            const ev = shotEvents = {
+                cueBallId: cueId, targetBallId: 1 - cueId, firstHitBallId: null, hitTargetBall: false,
+                hitPallinoBeforeTarget: false, pallinoHitByTarget: false, pallinoHitByCueAfterTarget: false,
+                cushionHitsBeforeTarget: 0, pinsKnocked: [], foul: false, foulReason: ''
+            };
+            phase = 'SIMULATING';
+            applyCueStrike(balls[cueId], angle, power, tipX, tipY);
+
+            const maxSteps = 60 * SUBSTEPS * 45;
+            for (let step = 0; step < maxSteps; step++) {
+                let anyMoving = false;
+                for (let i = 0; i < 3; i++) {
+                    const b = balls[i];
+                    stepBallPhysics(b, FIXED_DT);
+                    handleCushionCollisions(b);
+                    if (hyp(b.vx, b.vy) > 0 || Math.abs(b.wz) > 0) anyMoving = true;
+                }
+                handleBallCollisions();
+                handlePinCollisions();
+                if (!anyMoving) break;
+                if (stopOnFoul && ev.foul) break;
+            }
+
+            let pinPts = 0;
+            for (const k of ev.pinsKnocked) pinPts += k.value;
+            const pts = pinPts + (ev.pallinoHitByTarget ? 3 : 0) + (ev.pallinoHitByCueAfterTarget ? 4 : 0);
+            const foul = ev.foul || !ev.hitTargetBall;
+            const res = {
+                foul, pts, net: foul ? -Math.max(2, pts) : pts,
+                cushions: ev.cushionHitsBeforeTarget,
+                final: [
+                    { x: balls[0].x, y: balls[0].y },
+                    { x: balls[1].x, y: balls[1].y },
+                    { x: balls[2].x, y: balls[2].y }
+                ]
+            };
+            balls = sb; pins = sp; phase = sph; shotEvents = se; isHeadlessSimulation = shl;
+            return res;
+        }
+
+        // Punti di mira per la partenza della bilia bersaglio T: castello, ogni birillo, pallino (+ rimbalzi di sponda)
+        function cpuDepartureAngles(T, P, cfg, bankBasesOnly) {
+            const cx = TABLE_W / 2, cy = TABLE_H / 2;
+            const bases = [{ x: cx, y: cy, main: true }];
+            for (const p of cpuPinList()) bases.push({ x: p.x, y: p.y, main: false });
+            bases.push({ x: P.x, y: P.y, main: true });
+
+            const aims = [];
+            for (const b of bases) {
+                const dx = b.x - T.x, dy = b.y - T.y, d = hyp(dx, dy);
+                if (d < 0.1) continue;
+                const nx = -dy / d, ny = dx / d;
+                for (const off of cfg.aimOffsets) aims.push({ x: b.x + nx * off, y: b.y + ny * off, main: b.main, off });
+            }
+            const out = [];
+            for (const a of aims) out.push({ theta: Math.atan2(a.y - T.y, a.x - T.x), bank: 0, main: a.main && a.off === 0 });
+
+            if (cfg.targetBanks) {
+                const xmin = BALL_R, xmax = TABLE_W - BALL_R, ymin = BALL_R, ymax = TABLE_H - BALL_R;
+                for (const a of aims) {
+                    if (!a.main || a.off !== 0) continue;   // rimbalzi solo verso castello e pallino
+                    const imgs = [
+                        { x: 2 * xmin - a.x, y: a.y, wall: 'L' }, { x: 2 * xmax - a.x, y: a.y, wall: 'R' },
+                        { x: a.x, y: 2 * ymin - a.y, wall: 'T' }, { x: a.x, y: 2 * ymax - a.y, wall: 'B' }
+                    ];
+                    for (const im of imgs) out.push({ theta: Math.atan2(im.y - T.y, im.x - T.x), bank: 1, main: true });
+                }
+            }
+            if (bankBasesOnly) return out;
+            // Deduplica per angolo (0.2°)
+            out.sort((u, v) => u.theta - v.theta || (v.main ? 1 : 0) - (u.main ? 1 : 0));
+            const ded = [];
+            for (const o of out) {
+                if (ded.length && Math.abs(o.theta - ded[ded.length - 1].theta) < 0.0035) {
+                    if (o.main) ded[ded.length - 1].main = true;
+                    continue;
+                }
+                ded.push(o);
+            }
+            return ded;
+        }
+
+        // Angoli di tiro della battente C per far partire T lungo theta (bilia fantasma), diretti e con una sponda
+        function cpuShotAngles(C, T, P, thetas, cfg) {
+            const list = [];
+            const xmin = BALL_R, xmax = TABLE_W - BALL_R, ymin = BALL_R, ymax = TABLE_H - BALL_R;
+            for (const d of thetas) {
+                const gx = T.x - Math.cos(d.theta) * 2 * BALL_R;
+                const gy = T.y - Math.sin(d.theta) * 2 * BALL_R;
+                if (gx < xmin || gx > xmax || gy < ymin || gy > ymax) continue;
+                if (hyp(gx - C.x, gy - C.y) < 0.03) continue;
+                if (cpuPathClear(C.x, C.y, gx, gy, P)) {
+                    list.push({ alpha: Math.atan2(gy - C.y, gx - C.x), kind: 'diretto', theta: d.theta, bank: d.bank });
+                }
+                if (cfg.cueBanks && (cfg.cueBanksAll || d.main)) {
+                    const imgs = [
+                        { x: 2 * xmin - gx, y: gy, wall: 'L' }, { x: 2 * xmax - gx, y: gy, wall: 'R' },
+                        { x: gx, y: 2 * ymin - gy, wall: 'T' }, { x: gx, y: 2 * ymax - gy, wall: 'B' }
+                    ];
+                    for (const im of imgs) {
+                        const dx = im.x - C.x, dy = im.y - C.y;
+                        // punto di rimbalzo sul muro
+                        let bx, by;
+                        if (im.wall === 'L') { bx = xmin; by = C.y + dy * (xmin - C.x) / dx; }
+                        else if (im.wall === 'R') { bx = xmax; by = C.y + dy * (xmax - C.x) / dx; }
+                        else if (im.wall === 'T') { by = ymin; bx = C.x + dx * (ymin - C.y) / dy; }
+                        else { by = ymax; bx = C.x + dx * (ymax - C.y) / dy; }
+                        if (!isFinite(bx) || !isFinite(by) || bx < xmin || bx > xmax || by < ymin || by > ymax) continue;
+                        if (!cpuPathClear(C.x, C.y, bx, by, P) || !cpuPathClear(bx, by, gx, gy, P)) continue;
+                        list.push({ alpha: Math.atan2(dy, dx), kind: 'sponda', theta: d.theta, bank: d.bank, wall: im.wall });
+                    }
+                }
+            }
+            return list;
+        }
+
+        function cpuTipSet(kind) {
+            if (kind === 'none') return [[0, 0]];
+            const set = [[0, 0]];
+            if (kind === 'basic') {
+                set.push([0, 0.4], [0, -0.4], [0.35, 0], [-0.35, 0]);
+                return set;
+            }
+            for (let h = 1; h <= 12; h++) {
+                const a = h * Math.PI / 6;
+                set.push([0.55 * Math.sin(a), 0.55 * Math.cos(a)]);
+            }
+            set.push([0, 0.3], [0, -0.3], [0.3, 0], [-0.3, 0]);
+            return set;
+        }
+
+        /**
+         * Stima geometrica (senza simulare) dei punti che l'avversario può ottenere da un colpo diretto:
+         * campiona i punti di contatto attorno alla bilia M (bersaglio dell'avversario O) e verifica che il
+         * percorso sia libero (birilli e pallino) e che la partenza di M porti verso birilli o pallino.
+         */
+        function cpuGeomThreat(M, O, P) {
+            const pins = cpuPinList();
+            let best = 0;
+            for (let k = 0; k < 36; k++) {
+                const phi = k * Math.PI / 18;
+                const ux = Math.cos(phi), uy = Math.sin(phi);
+                const gx = M.x + ux * 2 * BALL_R, gy = M.y + uy * 2 * BALL_R;
+                if (gx < BALL_R || gx > TABLE_W - BALL_R || gy < BALL_R || gy > TABLE_H - BALL_R) continue;
+                // la direzione d'approccio deve puntare verso M
+                const ax = gx - O.x, ay = gy - O.y, al = hyp(ax, ay);
+                if (al < 0.02) continue;
+                if ((-ux * ax - uy * ay) / al <= 0.05) continue;
+                if (!cpuPathClear(O.x, O.y, gx, gy, P)) continue;
+                // partenza di M: direzione (-ux, -uy)
+                const dx = -ux, dy = -uy;
+                let est = 0;
+                for (const p of pins) {
+                    const rx = p.x - M.x, ry = p.y - M.y;
+                    const fwd = rx * dx + ry * dy;
+                    if (fwd <= 0) continue;
+                    const perp = Math.abs(rx * dy - ry * dx);
+                    if (perp < BALL_R + PIN_R) est += p.v;
+                }
+                const rx = P.x - M.x, ry = P.y - M.y;
+                if (rx * dx + ry * dy > 0 && Math.abs(rx * dy - ry * dx) < 2 * BALL_R) est += 3;
+                if (est > best) best = est;
+            }
+            return best;
+        }
+
+        // Una bilia che si ferma sopra un birillo (rialzato dopo il tiro) lascia una posizione irregolare
+        function cpuOnPin(b) {
+            const lim = BALL_R + PIN_R + 0.004;
+            for (const p of cpuPinList()) if (hyp(p.x - b.x, p.y - b.y) < lim) return true;
+            return false;
+        }
+
+        /**
+         * Migliore risposta dell'avversario (shooterId) dalle posizioni finali "pos".
+         * Ritorna i punti netti massimi che può ottenere con tiri validi (>= 0). Si ferma appena supera "prune".
+         */
+        function* cpuThreat(pos, shooterId, cfg, prune, counter) {
+            const T = pos[1 - shooterId], C = pos[shooterId], P = pos[2];
+            if (cfg.threatSweep) {
+                // Scansione fitta di tutti gli angoli: trova anche i punti fatti per rimbalzo o per caso
+                let bestS = 0;
+                for (let a = 0; a < 360; a += cfg.threatSweep) {
+                    for (const pw of cfg.threatPowers) {
+                        const r = simulateShot(pos, shooterId, a * Math.PI / 180, pw, 0, 0, true);
+                        counter.n++;
+                        if (!r.foul && r.pts > bestS) bestS = r.pts;
+                        if (bestS >= prune) return bestS;
+                    }
+                    yield;
+                }
+                return bestS;
+            }
+            const tcfg = { aimOffsets: cfg.threatOffsets || [0, -0.016, 0.016], targetBanks: !!cfg.threatBanks, cueBanks: !!cfg.threatBanks };
+            const thetas = cpuDepartureAngles(T, P, tcfg, false);
+            const shots = cpuShotAngles(C, T, P, thetas, tcfg);
+            let best = 0;
+            for (const sh of shots) {
+                for (const pw of cfg.threatPowers) {
+                    const r = simulateShot(pos, shooterId, sh.alpha, pw, 0, 0, true);
+                    counter.n++;
+                    if (!r.foul && r.pts > best) best = r.pts;
+                    if (best >= prune) return best;
+                    yield;
+                }
+            }
+            return best;
+        }
+
+        /**
+         * Sceglie il tiro della CPU. Generatore: ogni yield cede il controllo (ricerca a fette di tempo).
+         * st[i] = {x,y} posizioni attuali; cueId = bilia della CPU. Ritorna {angle, power, tipX, tipY, info}.
+         */
+        function* cpuSearchMove(cfg, st, cueId) {
+            const tgtId = 1 - cueId;
+            const C = st[cueId], T = st[tgtId], P = st[2];
+            const counter = { n: 0 };
+            const tStart = performance.now();
+            const tAB = tStart + (cfg.timeMs || 1e9) * 0.55;   // limite per generazione e affinamento
+            const tAll = tStart + (cfg.timeMs || 1e9);         // limite complessivo (dispositivi lenti)
+            const abOver = () => performance.now() > tAB;
+
+            // ---- Livello 1: tiro diretto alla bilia avversaria, senza valutazioni
+            if (cfg.mode === 'naive') {
+                let aim;
+                if (Math.random() < 0.4) {
+                    const dx = TABLE_W / 2 - T.x, dy = TABLE_H / 2 - T.y, d = hyp(dx, dy) || 1;
+                    aim = Math.atan2(T.y - (dy / d) * 2 * BALL_R - C.y, T.x - (dx / d) * 2 * BALL_R - C.x);
+                } else {
+                    aim = Math.atan2(T.y - C.y, T.x - C.x);
+                }
+                const power = 0.35 + Math.random() * 0.4;
+                return cpuApplyExecutionError({ angle: aim, power, tipX: 0, tipY: 0, info: { sims: 0 } }, cfg);
+            }
+
+            const cands = [];
+            const budgetLeft = () => cfg.maxSims - counter.n;
+            const tips = cpuTipSet(cfg.tips);
+
+            function score(res, withGeom) {
+                // net = punti realizzati (o penalità del fallo); esposizione = punti concessi nella risposta
+                let s = res.net;
+                if (res.foul) return s;
+                if (cpuOnPin(res.final[cueId])) s -= 3;
+                if (withGeom && cfg.cover === 'geom') s -= cfg.coverWeight * cpuGeomThreat(res.final[cueId], res.final[tgtId], res.final[2]);
+                return s;
+            }
+            const seen = new Set();
+            function* evalCand(sh, power, tx, ty) {
+                const key = sh.alpha.toFixed(5) + '|' + power + '|' + tx.toFixed(3) + '|' + ty.toFixed(3);
+                if (seen.has(key)) return;
+                seen.add(key);
+                const r = simulateShot(st, cueId, sh.alpha, power, tx, ty, true);
+                counter.n++;
+                cands.push({ sh, angle: sh.alpha, power, tipX: tx, tipY: ty, res: r, pre: score(r, true) });
+                yield;
+            }
+
+            // ---- Stage A: tutte le direzioni geometriche sensate, colpo al centro
+            const thetas = cpuDepartureAngles(T, P, cfg, false);
+            const shots = cpuShotAngles(C, T, P, thetas, cfg);
+            // priorità: prima i diretti, poi le sponde
+            shots.sort((a, b) => (a.kind === 'diretto' ? 0 : 1) - (b.kind === 'diretto' ? 0 : 1));
+            for (const sh of shots) {
+                const pws = sh.kind === 'diretto' ? cfg.powersA : [cfg.powersA[Math.floor(cfg.powersA.length / 2)], cfg.powersA[cfg.powersA.length - 1]];
+                for (const pw of pws) {
+                    if (budgetLeft() <= 0 || abOver()) break;
+                    yield* evalCand(sh, pw, 0, 0);
+                }
+            }
+
+            // ---- Stage B: affinamento di potenza ed effetti sui migliori
+            if (cfg.refineTop > 0) {
+                // migliori per direzione di tiro distinta
+                const bestByShot = new Map();
+                for (const c of cands) {
+                    const k = c.sh.alpha.toFixed(5);
+                    if (!bestByShot.has(k) || bestByShot.get(k).pre < c.pre) bestByShot.set(k, c);
+                }
+                const top = [...bestByShot.values()].filter(c => !c.res.foul).sort((a, b) => b.pre - a.pre).slice(0, cfg.refineTop);
+                for (const c of top) {
+                    for (const pw of cfg.powersB) {
+                        for (const t of tips) {
+                            if (budgetLeft() <= 0 || abOver()) break;
+                            yield* evalCand(c.sh, pw, t[0], t[1]);
+                        }
+                    }
+                }
+                // affinamento angolare (compensa il leggero scarto di throw ed effetti)
+                if (cfg.angleRefine) {
+                    const top2 = cands.filter(c => !c.res.foul).sort((a, b) => b.pre - a.pre).slice(0, 6);
+                    for (const c of top2) {
+                        for (const da of [-0.004, -0.002, 0.002, 0.004]) {
+                            if (budgetLeft() <= 0 || abOver()) break;
+                            yield* evalCand({ ...c.sh, alpha: c.angle + da }, c.power, c.tipX, c.tipY);
+                        }
+                    }
+                }
+            }
+
+            // ---- Stage C: valutazione della risposta dell'avversario sui candidati migliori
+            let ranked = cands.slice().sort((a, b) => b.pre - a.pre);
+            let chosen = null;
+            if (cfg.cover === 'sim') {
+                // candidati distinti per posizione finale: evita di simulare la stessa risposta più volte
+                const picked = [];
+                const sigs = new Set();
+                for (const c of ranked) {
+                    if (c.res.foul) continue;
+                    const f = c.res.final;
+                    const sig = [f[0], f[1], f[2]].map(q => Math.round(q.x * 100) + ',' + Math.round(q.y * 100)).join('|');
+                    if (sigs.has(sig)) continue;
+                    sigs.add(sig);
+                    c.geom = cpuGeomThreat(f[cueId], f[tgtId], f[2]);
+                    picked.push(c);
+                    if (picked.length >= cfg.threatTop * 3) break;
+                }
+                // prima i tiri che rendono di più e che sembrano coperti
+                const gw = cfg.geomSortWeight === undefined ? 0.5 : cfg.geomSortWeight;
+                picked.sort((a, b) => (b.res.net - gw * b.geom) - (a.res.net - gw * a.geom));
+
+                let bestFinal = -Infinity;
+                let evaluated = 0;
+                const evals = [];
+                for (const c of picked) {
+                    if (evaluated >= cfg.threatTop) break;
+                    if (chosen && performance.now() > tAll) break;
+                    const tier1Possible = cfg.ideal && c.res.net > 0;
+                    const bound = tier1Possible ? 1000 + c.res.net : c.res.net;   // massimo ottenibile con minaccia nulla
+                    if (bound <= bestFinal) continue;
+                    // Chi può sbagliare scarta i tiri "al millimetro" (tipici dei rimbalzi in serie)
+                    if (cfg.errAngle || cfg.errPower) {
+                        const loss = yield* cpuRobustLoss(c, cfg, st, cueId, counter);
+                        if (loss > 0.3 * Math.max(1, c.res.net)) continue;
+                    }
+                    // Campione: gli basta sapere se concede qualcosa (>=1). Altri livelli: soglia oltre cui non batte il migliore
+                    const prune = cfg.ideal ? 1 : (bestFinal === -Infinity ? Infinity : c.res.net - bestFinal);
+                    const th = yield* cpuThreat(c.res.final, tgtId, cfg, prune, counter);
+                    evaluated++;
+                    c.threat = th;
+                    c.exact = !(cfg.ideal && th > 0);
+                    let s = c.res.net - cfg.coverWeight * th;
+                    if (cpuOnPin(c.res.final[cueId])) s -= 3;
+                    if (tier1Possible && th === 0) s += 1000 + c.res.net;
+                    c.final = s;
+                    evals.push(c);
+                    if (s > bestFinal) { bestFinal = s; chosen = c; }
+                    yield;
+                }
+                // Campione senza tiro "ideale": confronta i migliori con la minaccia esatta
+                if (cfg.ideal && bestFinal < 1000) {
+                    const top = evals.slice().sort((a, b) => b.res.net - a.res.net).slice(0, 3);
+                    bestFinal = -Infinity;
+                    for (const c of top) {
+                        const th = yield* cpuThreat(c.res.final, tgtId, cfg, Infinity, counter);
+                        c.threat = th;
+                        let s = c.res.net - th;
+                        if (cpuOnPin(c.res.final[cueId])) s -= 3;
+                        if (s > bestFinal) { bestFinal = s; chosen = c; }
+                    }
+                }
+            }
+            if (!chosen) {
+                const pool = ranked.filter(c => !c.res.foul);
+                if (cfg.cover === 'geom' && pool.length) {
+                    let bestAdj = -Infinity;
+                    for (const c of pool.slice(0, 8)) {
+                        const adj = c.pre - (yield* cpuRobustLoss(c, cfg, st, cueId, counter));
+                        if (adj > bestAdj) { bestAdj = adj; c.robustBest = true; pool.unshift(pool.splice(pool.indexOf(c), 1)[0]); }
+                    }
+                }
+                chosen = pool.length ? pool[0] : ranked[0];
+                if (pool.length && cfg.blunder && Math.random() < cfg.blunder) {
+                    chosen = pool[Math.min(pool.length - 1, Math.floor(Math.random() * Math.min(3, pool.length)))];
+                }
+            }
+            if (!chosen) {
+                // nessun candidato: tiro diretto alla bilia avversaria
+                return cpuApplyExecutionError({ angle: Math.atan2(T.y - C.y, T.x - C.x), power: 0.5, tipX: 0, tipY: 0, info: { sims: counter.n, fallback: true } }, cfg);
+            }
+            return cpuApplyExecutionError({
+                angle: chosen.angle, power: chosen.power, tipX: chosen.tipX, tipY: chosen.tipY,
+                info: { sims: counter.n, expectedPts: chosen.res.net, threat: chosen.threat, foul: chosen.res.foul, kind: chosen.sh.kind }
+            }, cfg);
+        }
+
+        /**
+         * Robustezza: un tiro che funziona solo "al millimetro" non va scelto da chi può sbagliare.
+         * Ritorna la perdita media di punti netti con piccole variazioni di angolo e potenza.
+         */
+        function* cpuRobustLoss(c, cfg, st, cueId, counter) {
+            if (!cfg.errAngle && !cfg.errPower) return 0;
+            const rk = cfg.robustK || 1.5;
+            const da = rk * (cfg.errAngle || 0) * Math.PI / 180, dp = rk * (cfg.errPower || 0);
+            const variants = [[da, 1], [-da, 1], [0, 1 + dp], [0, 1 - dp]];
+            let loss = 0;
+            for (const v of variants) {
+                const pw = Math.max(MIN_POWER, Math.min(1, c.power * v[1]));
+                const r = simulateShot(st, cueId, c.angle + v[0], pw, c.tipX, c.tipY, true);
+                counter.n++;
+                loss += Math.max(0, c.res.net - r.net);
+                yield;
+            }
+            return loss / variants.length;
+        }
+
+        // Errore di esecuzione: assente al livello 5, crescente scendendo di livello
+        function cpuApplyExecutionError(mv, cfg) {
+            if (cfg.errAngle) mv.angle += gauss() * cfg.errAngle * Math.PI / 180;
+            if (cfg.errPower) mv.power *= 1 + gauss() * cfg.errPower;
+            if (cfg.errTip) { mv.tipX += gauss() * cfg.errTip; mv.tipY += gauss() * cfg.errTip; }
+            mv.power = Math.max(MIN_POWER, Math.min(1, mv.power));
+            return mv;
+        }
+
         function executeCpuTurn() {
             if (phase !== 'CPU_THINKING') return;
+            if (pins.some(p => p.fallen)) resetPins();
 
-            const cue = balls[1];
-            const target = balls[0];
-            const castleX = TABLE_W / 2;
-            const castleY = TABLE_H / 2;
+            const level = cpuLevel;
+            const cfg = CPU_LEVELS[level];
+            const cueId = 1;
+            const st = [0, 1, 2].map(id => {
+                const b = balls.find(q => q.id === id);
+                return { x: b.x, y: b.y };
+            });
+            const token = ++cpuJobToken;
+            const tStartTurn = performance.now();
+            const gen = cpuSearchMove(cfg, st, cueId);
+            setStatusBanner(`CPU ${cfg.name} (livello ${level}): studia la posizione...`);
 
-            // Calcola punto fantasma per spingere la bilia bianca verso il castello centrale
-            const toCastleX = castleX - target.x;
-            const toCastleY = castleY - target.y;
-            const distCastle = Math.hypot(toCastleX, toCastleY) || 1;
-            const ghostX = target.x - (toCastleX / distCastle) * (2 * BALL_R);
-            const ghostY = target.y - (toCastleY / distCastle) * (2 * BALL_R);
-
-            aimAngle = Math.atan2(ghostY - cue.y, ghostX - cue.x);
-            shotPower = 0.68;
-            tipOffset = { x: 0.12, y: 0.15 };
-            syncSlidersFromState();
-
-            phase = 'AIMING';
-            launchShot();
+            function pump() {
+                if (token !== cpuJobToken || phase !== 'CPU_THINKING') return;
+                const t1 = performance.now();
+                while (performance.now() - t1 < 12) {
+                    const r = gen.next();
+                    if (r.done) {
+                        const mv = r.value;
+                        console.info('[CPU] livello', level, cfg.name, 'ms', Math.round(performance.now() - tStartTurn), JSON.stringify(mv.info));
+                        aimAngle = ((mv.angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                        shotPower = mv.power;
+                        tipOffset = { x: mv.tipX, y: mv.tipY };
+                        syncSlidersFromState();
+                        phase = 'AIMING';
+                        launchShot();
+                        return;
+                    }
+                }
+                setTimeout(pump, 0);
+            }
+            pump();
         }
 
         /**
@@ -1442,24 +2077,30 @@
             }
 
             if (phase === 'SIMULATING') {
-                const subDt = dtFrame / SUBSTEPS;
-                let anyMoving = false;
-
-                for (let step = 0; step < SUBSTEPS; step++) {
+                // Passo fisso (1/480 s): la simulazione visibile è identica a quella headless usata
+                // dal calcolo dei tiri (preset e CPU), indipendentemente dalla frequenza dello schermo.
+                physicsAccumulator += dtFrame;
+                let guard = 0;
+                while (physicsAccumulator >= FIXED_DT && guard++ < 60) {
+                    physicsAccumulator -= FIXED_DT;
+                    let anyMoving = false;
                     for (let b of balls) {
-                        stepBallPhysics(b, subDt);
+                        stepBallPhysics(b, FIXED_DT);
                         handleCushionCollisions(b);
-                        if (Math.hypot(b.vx, b.vy) > 0 || Math.abs(b.wz) > 0) {
+                        if (hyp(b.vx, b.vy) > 0 || Math.abs(b.wz) > 0) {
                             anyMoving = true;
                         }
                     }
                     handleBallCollisions();
                     handlePinCollisions();
+                    if (!anyMoving) {
+                        physicsAccumulator = 0;
+                        evaluateShotOutcome();
+                        break;
+                    }
                 }
-
-                if (!anyMoving) {
-                    evaluateShotOutcome();
-                }
+            } else {
+                physicsAccumulator = 0;
             }
 
             // Animazione caduta birilli
@@ -1550,6 +2191,54 @@
             if (phase === 'AIMING') {
                 drawAimingGuide();
             }
+            updateLoupe();
+        }
+
+        /**
+         * Lente di ingrandimento (x3 = 300%) mostrata mentre si punta/trascina col dito,
+         * posizionata sopra il dito (o di lato vicino al bordo alto dello schermo).
+         */
+        const LOUPE_SIZE = 120;
+        const LOUPE_ZOOM = 3;
+        let loupeTouch = null; // {x, y} in coordinate client, null = lente nascosta
+        const loupeEl = document.getElementById('loupe');
+        const loupeCtx = loupeEl.getContext('2d');
+        function updateLoupe() {
+            if (!loupeTouch || phase !== 'AIMING') {
+                if (loupeEl.style.display !== 'none' && loupeEl.style.display !== '') loupeEl.style.display = 'none';
+                return;
+            }
+            const dpr = window.devicePixelRatio || 1;
+            const px = Math.round(LOUPE_SIZE * dpr);
+            if (loupeEl.width !== px) { loupeEl.width = px; loupeEl.height = px; }
+            const rect = canvas.getBoundingClientRect();
+            const srcCss = LOUPE_SIZE / LOUPE_ZOOM;
+            const sx = (loupeTouch.x - rect.left - srcCss / 2) * dpr;
+            const sy = (loupeTouch.y - rect.top - srcCss / 2) * dpr;
+            const sw = srcCss * dpr;
+            loupeCtx.fillStyle = '#0b0f17';
+            loupeCtx.fillRect(0, 0, px, px);
+            loupeCtx.drawImage(canvas, sx, sy, sw, sw, 0, 0, px, px);
+            // Mirino centrale
+            const c = px / 2, a = 7 * dpr;
+            loupeCtx.strokeStyle = 'rgba(255,255,255,0.85)';
+            loupeCtx.lineWidth = Math.max(1, dpr);
+            loupeCtx.beginPath();
+            loupeCtx.moveTo(c - a, c); loupeCtx.lineTo(c + a, c);
+            loupeCtx.moveTo(c, c - a); loupeCtx.lineTo(c, c + a);
+            loupeCtx.stroke();
+
+            // Posizione: sopra il dito; se non c'è spazio, di lato
+            const vw = window.innerWidth;
+            let left = loupeTouch.x - LOUPE_SIZE / 2;
+            let top = loupeTouch.y - LOUPE_SIZE - 34;
+            if (top < 4) {
+                top = Math.max(4, loupeTouch.y - LOUPE_SIZE / 2);
+                left = (loupeTouch.x < vw / 2) ? loupeTouch.x + 44 : loupeTouch.x - LOUPE_SIZE - 44;
+            }
+            left = Math.max(4, Math.min(vw - LOUPE_SIZE - 4, left));
+            loupeEl.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+            loupeEl.style.display = 'block';
         }
 
         function drawTable(cw, ch) {
@@ -1850,6 +2539,44 @@
         }
 
         /**
+         * Anteprima: simula la sola bilia battente fino alla prima sponda e per un tratto dopo il rimbalzo
+         * (si ferma al contatto con un'altra bilia). Non modifica lo stato di gioco.
+         */
+        function predictCuePathAfterCushion(cue, angleRad, power, tipX, tipY) {
+            const ghost = createBall(-99, '', '', '', cue.x, cue.y);
+            applyCueStrike(ghost, angleRad, power, tipX, tipY);
+            const savedEvents = shotEvents;
+            shotEvents = null; // nessun conteggio o suono durante la previsione
+            const pts = [{ x: ghost.x, y: ghost.y }];
+            const dt = 1 / 480;
+            let bounced = false, bounceIdx = 0, afterDist = 0, lastX = ghost.x, lastY = ghost.y;
+            for (let i = 0; i < 480 * 4; i++) {
+                stepBallPhysics(ghost, dt);
+                if (handleCushionCollisions(ghost)) {
+                    if (bounced) break;
+                    bounced = true;
+                    pts.push({ x: ghost.x, y: ghost.y });
+                    bounceIdx = pts.length - 1; // il tratto prima della sponda è già disegnato dalla linea di mira
+                }
+                let blocked = false;
+                for (const o of balls) {
+                    if (o.id !== cue.id && hyp(o.x - ghost.x, o.y - ghost.y) < 2 * BALL_R) blocked = true;
+                }
+                if (blocked) break;
+                if (hyp(ghost.vx, ghost.vy) < 0.02) break;
+                const step = hyp(ghost.x - lastX, ghost.y - lastY);
+                if (step > 0.01) {
+                    pts.push({ x: ghost.x, y: ghost.y });
+                    if (bounced) afterDist += step;
+                    lastX = ghost.x; lastY = ghost.y;
+                }
+                if (bounced && afterDist > 0.9) break;
+            }
+            shotEvents = savedEvents;
+            return bounced ? pts.slice(bounceIdx) : [];
+        }
+
+        /**
          * Calcola il primo impatto geométrico (ray-casting) lungo la direzione di mira
          * mostrando la bilia fantasma (ghost ball) e la direzione di uscita dell'avversaria.
          */
@@ -1934,16 +2661,20 @@
                 ctx.lineWidth = 1.8;
                 ctx.stroke();
             } else if (hitType === 'cushion') {
-                const dot = dirX * cushionNormal.x + dirY * cushionNormal.y;
-                const refX = dirX - 2 * dot * cushionNormal.x;
-                const refY = dirY - 2 * dot * cushionNormal.y;
-                const outLen = 0.35;
-                ctx.beginPath();
-                ctx.moveTo(toPxX(ghostX), toPxY(ghostY));
-                ctx.lineTo(toPxX(ghostX + refX * outLen), toPxY(ghostY + refY * outLen));
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.lineWidth = 1.2;
-                ctx.stroke();
+                // Traiettoria dopo la sponda calcolata con lo stesso motore fisico del tiro:
+                // mostra "effetto ad allargare / a stringere" e la minor deviazione dei colpi forti.
+                const path = predictCuePathAfterCushion(cue, aimAngle, shotPower, tipOffset.x, tipOffset.y);
+                if (path.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(toPxX(path[0].x), toPxY(path[0].y));
+                    for (let i = 1; i < path.length; i++) ctx.lineTo(toPxX(path[i].x), toPxY(path[i].y));
+                    const hasSpin = hyp(tipOffset.x, tipOffset.y) >= 0.05;
+                    ctx.setLineDash([3, 5]);
+                    ctx.strokeStyle = hasSpin ? 'rgba(244, 114, 182, 0.75)' : 'rgba(255, 255, 255, 0.35)';
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
             }
             ctx.restore();
 
@@ -2059,8 +2790,8 @@
             const b = balls[cueId];
             if (!b) return;
 
-            const speed = Math.hypot(b.vx, b.vy);
-            const wxy = Math.hypot(b.wx, b.wy);
+            const speed = hyp(b.vx, b.vy);
+            const wxy = hyp(b.wx, b.wy);
 
             document.getElementById('tel-vel').textContent = `${speed.toFixed(2)} m/s`;
             document.getElementById('tel-spin-z').textContent = `${b.wz.toFixed(1)} rad/s`;
@@ -2114,12 +2845,48 @@
 
         function updateTipMarkerUI() {
             const marker = document.getElementById('tip-marker');
-            // tipOffset è [-0.75 .. +0.75] -> mappato in % [12.5% .. 87.5%]
-            const leftPct = 50 + (tipOffset.x / 0.75) * 37.5;
-            const topPct = 50 - (tipOffset.y / 0.75) * 37.5;
+            // tipOffset normalizzato al raggio: 1.0 = bordo della bilia = 50% della larghezza del selettore
+            const leftPct = 50 + tipOffset.x * 50;
+            const topPct = 50 - tipOffset.y * 50;
             marker.style.left = `${leftPct}%`;
             marker.style.top = `${topPct}%`;
             document.getElementById('tip-coords').textContent = `X: ${tipOffset.x.toFixed(2)} | Y: ${tipOffset.y.toFixed(2)}`;
+            document.getElementById('tip-desc').textContent = describeTip(tipOffset.x, tipOffset.y);
+        }
+
+        /**
+         * Descrive il punto d'impatto con la terminologia del biliardo e il metodo dell'orologio:
+         * 12 = colpo in testa pieno, 3 = effetto a destra (colpo in pancia), 6 = colpo sotto pieno, 9 = effetto a sinistra.
+         */
+        function describeTip(x, y) {
+            const mag = hyp(x, y);
+            if (mag < 0.05) return 'Centro bilia: nessun effetto, strisciamento puro';
+
+            const deg = ((Math.atan2(x, y) * 180 / Math.PI) + 360) % 360; // 0° = ore 12, orario
+            let hour = Math.round(deg / 30) % 12;
+            if (hour === 0) hour = 12;
+
+            const parts = [];
+            const side = Math.abs(x) / MAX_TIP;
+            if (side >= 0.08) {
+                parts.push(`effetto a ${x > 0 ? 'destra' : 'sinistra'} ${Math.round(Math.min(1, side) * 100)}%`);
+            }
+            const v = Math.abs(y);
+            if (v >= 0.05) {
+                // Soglia tra "leggero" e pieno: tipY ≈ 0.4 dà il rotolamento naturale (colpo a scorrere)
+                if (y > 0) parts.push(v <= 0.45 ? 'leggero colpo in testa (a scorrere)' : 'colpo in testa');
+                else parts.push(v <= 0.45 ? 'leggero colpo sotto (mezzo colpo)' : 'colpo sotto');
+            } else if (side >= 0.08) {
+                parts.push('colpo in pancia');
+            }
+            return `Ore ${hour}: ${parts.join(' + ')}`;
+        }
+
+        // I numeri dell'orologio non sono più disegnati sulla bilia (richiesta: interfaccia più pulita);
+        // la logica "Ore N" di describeTip() resta attiva e appare nel testo sotto il selettore.
+        function buildClockFace() {
+            const clock = document.getElementById('tip-clock');
+            if (clock) clock.innerHTML = '';
         }
 
         // Popolamento lista colpi spettacolari
@@ -2169,6 +2936,7 @@
 
         function setGameMode(mode) {
             gameMode = mode;
+            cpuJobToken++; // interrompe un eventuale calcolo della CPU in corso
             const btnTrain = document.getElementById('btn-mode-training');
             const btnPvc = document.getElementById('btn-mode-pvc');
             const btnPvp = document.getElementById('btn-mode-pvp');
@@ -2197,6 +2965,9 @@
                 setStatusBanner('Partita 2 Giocatori iniziata! Tocca a G1 (Bianca).');
             }
 
+            const lvBox = document.getElementById('cpu-level-box');
+            lvBox.classList.toggle('hidden', mode !== 'pvc');
+            lvBox.classList.toggle('flex', mode === 'pvc');
             updateScoreboardUI();
             updateTurnIndicatorUI();
         }
@@ -2222,7 +2993,7 @@
                 let closest = null;
                 let minD = hitRadius;
                 for (let b of balls) {
-                    const d = Math.hypot(mX - b.x, mY - b.y);
+                    const d = hyp(mX - b.x, mY - b.y);
                     if (d <= minD) {
                         minD = d;
                         closest = b;
@@ -2241,7 +3012,7 @@
                         if (other.id === ball.id) continue;
                         const dx = nx - other.x;
                         const dy = ny - other.y;
-                        const dist = Math.hypot(dx, dy);
+                        const dist = hyp(dx, dy);
                         const minDist = 2 * BALL_R + 0.002;
                         if (dist < minDist) {
                             const angle = dist > 1e-5 ? Math.atan2(dy, dx) : 0;
@@ -2254,7 +3025,7 @@
                         if (p.fallen) continue;
                         const dx = nx - p.x;
                         const dy = ny - p.y;
-                        const dist = Math.hypot(dx, dy);
+                        const dist = hyp(dx, dy);
                         const minDist = BALL_R + PIN_R + 0.003;
                         if (dist < minDist) {
                             const angle = dist > 1e-5 ? Math.atan2(dy, dx) : 0;
@@ -2361,36 +3132,36 @@
                 if (e.touches.length > 0) {
                     const t = e.touches[0];
                     handlePointerStart(t.clientX, t.clientY);
+                    if (phase === 'AIMING') loupeTouch = { x: t.clientX, y: t.clientY };
                 }
             }, { passive: true });
             window.addEventListener('touchmove', (e) => {
                 if ((isDraggingAim || draggedBall) && e.touches.length > 0) {
                     const t = e.touches[0];
                     handlePointerMove(t.clientX, t.clientY);
+                    if (loupeTouch) loupeTouch = { x: t.clientX, y: t.clientY };
                 }
             }, { passive: true });
-            window.addEventListener('touchend', () => {
+            const endTouch = () => {
+                loupeTouch = null;
                 handlePointerEnd();
-            });
-            window.addEventListener('mousemove', (e) => {
-                if (isDraggingAim) updateAimFromPointer(e.clientX, e.clientY);
-            });
-            window.addEventListener('mouseup', () => { isDraggingAim = false; });
+            };
+            window.addEventListener('touchend', endTouch);
+            window.addEventListener('touchcancel', endTouch);
 
-            canvas.addEventListener('touchstart', (e) => {
-                if (phase !== 'AIMING') return;
-                isDraggingAim = true;
-                const t = e.touches[0];
-                updateAimFromPointer(t.clientX, t.clientY);
-            }, { passive: true });
-            canvas.addEventListener('touchmove', (e) => {
-                if (isDraggingAim && e.touches.length > 0) {
-                    const t = e.touches[0];
-                    updateAimFromPointer(t.clientX, t.clientY);
-                }
-            }, { passive: true });
-            window.addEventListener('touchend', () => { isDraggingAim = false; });
-
+            // Telemetria: in fondo a tutto su schermi stretti / telefono in orizzontale, sotto il tavolo su desktop
+            const mqCompact = window.matchMedia('(max-width: 1023px), (orientation: landscape) and (max-height: 520px)');
+            function placeTelemetry() {
+                const t = document.getElementById('telemetry-box');
+                const side = document.getElementById('col-side');
+                const main = document.getElementById('col-main');
+                if (mqCompact.matches) { if (t.parentNode !== side) side.appendChild(t); }
+                else if (t.parentNode !== main) main.appendChild(t);
+                resizeCanvas();
+            }
+            if (mqCompact.addEventListener) mqCompact.addEventListener('change', placeTelemetry);
+            else if (mqCompact.addListener) mqCompact.addListener(placeTelemetry);
+            placeTelemetry();
             // Selettore punto d'impatto sulla bilia (Cue Ball Tip)
             const tipSelector = document.getElementById('tip-selector');
             let isDraggingTip = false;
@@ -2404,11 +3175,11 @@
                 let nx = (clientX - cx) / radius;
                 let ny = -(clientY - cy) / radius; // Y positivo verso l'alto
 
-                // Limita entro raggio massimo sicuro (0.75) per evitare steccata
-                const dist = Math.hypot(nx, ny);
-                if (dist > 0.75) {
-                    nx = (nx / dist) * 0.75;
-                    ny = (ny / dist) * 0.75;
+                // Limita entro l'area utile (2 cm dal centro) per evitare la steccata
+                const dist = hyp(nx, ny);
+                if (dist > MAX_TIP) {
+                    nx = (nx / dist) * MAX_TIP;
+                    ny = (ny / dist) * MAX_TIP;
                 }
                 tipOffset.x = nx;
                 tipOffset.y = ny;
@@ -2544,13 +3315,13 @@
                 }
             });
 
-            document.getElementById('btn-rerack-pins').addEventListener('click', () => {
-                if (phase === 'AIMING') {
-                    resetPins();
-                    setStatusBanner('Castello dei 5 birilli riposizionato.');
-                }
+            document.getElementById('cpu-level').addEventListener('change', (e) => {
+                cpuLevel = parseInt(e.target.value, 10);
+                const cfg = CPU_LEVELS[cpuLevel];
+                e.target.title = cfg.desc;
+                setStatusBanner(`Livello CPU ${cpuLevel} · ${cfg.name}: ${cfg.desc}`);
             });
-
+            document.getElementById('cpu-level').title = CPU_LEVELS[cpuLevel].desc;
             document.getElementById('btn-mode-training').addEventListener('click', () => setGameMode('training'));
             document.getElementById('btn-mode-pvc').addEventListener('click', () => setGameMode('pvc'));
             document.getElementById('btn-mode-pvp').addEventListener('click', () => setGameMode('pvp'));
@@ -2595,6 +3366,7 @@
             });
 
             document.getElementById('btn-reset-match').addEventListener('click', () => {
+                cpuJobToken++;
                 scores = [0, 0];
                 currentTurn = 0;
                 updateScoreboardUI();
@@ -2647,6 +3419,7 @@
 
         // Avvio applicazione al caricamento della pagina
         window.onload = function() {
+            buildClockFace();
             resizeCanvas();
             calibrateSpectacularShots();
             renderPresetsList();

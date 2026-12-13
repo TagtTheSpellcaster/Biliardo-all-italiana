@@ -2857,8 +2857,10 @@
         function showShotToast(shooterId, points, note) {
             const el = document.getElementById('shot-toast');
             if (!el) return;
-            const hdr = document.querySelector('header');
-            el.style.top = ((hdr ? hdr.getBoundingClientRect().bottom : 0) + 8) + 'px';
+            // Ancorata all'angolo in alto a destra del tavolo da gioco
+            const cr = canvas.getBoundingClientRect();
+            el.style.top = Math.round(cr.top + 8) + 'px';
+            el.style.right = Math.round(window.innerWidth - cr.right + 8) + 'px';
             let who = '';
             if (gameMode !== 'training') who = (shooterId === 0) ? 'G1' : (gameMode === 'pvc' ? 'CPU' : 'G2');
             const label = points > 0 ? `+${points}` : (points < 0 ? `\u2212${-points}` : '0');

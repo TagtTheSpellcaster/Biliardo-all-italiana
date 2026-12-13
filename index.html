@@ -490,9 +490,15 @@
         const BALL_MASS = 0.210;        // Massa bilia (kg) ~210g
         const BALL_I = 0.4 * BALL_MASS * BALL_R * BALL_R; // Momento d'inerzia sfera piena (2/5 m R^2)
 
-        const PIN_R = 0.014;            // Raggio base birillo (m)
-        const PIN_H = 0.085;            // Altezza birillo (m)
-        const PIN_DIST = 0.068;         // Distanza dal centro castello ai birilli esterni (~68mm)
+        // Birilli secondo il regolamento F.I.Bi.S. 5 birilli (art. 3-4): interasse 66 mm da centro a centro;
+        // altezza 25 mm, diametro nel punto più largo 10 mm (base 7 mm, testa 6 mm)
+        const PIN_R = 0.005;            // Raggio massimo del birillo (m): 10 mm di diametro
+        const PIN_H = 0.025;            // Altezza birillo (m)
+        const PIN_DIST = 0.066;         // Distanza dal centro castello ai birilli esterni (66 mm)
+        // Distanza minima (in orizzontale) tra il centro della bilia e l'asse del birillo al contatto.
+        // La bilia è una sfera di raggio R: alla quota della testa del birillo (25 mm) la sua sezione ha raggio
+        // sqrt(R² - (R-H)²) ≈ 30,2 mm; il birillo è schematizzato come cilindro di 10 mm (stima per eccesso).
+        const PIN_CONTACT = Math.sqrt(BALL_R * BALL_R - (BALL_R - PIN_H) * (BALL_R - PIN_H)) + PIN_R;
 
         // Parametri fisici panno e sponde (calibrati su tavolo riscaldato da gara)
         const G = 9.81;                 // Accelerazione di gravità (m/s^2)
@@ -1339,59 +1345,39 @@
          * Collisione bilia-birilli e reazione a catena deterministica tra birilli
          */
         function handlePinCollisions() {
-            const hitDist = BALL_R + PIN_R;
             for (let b of balls) {
                 const bSpeed = hyp(b.vx, b.vy);
                 if (bSpeed < 0.02) continue;
+                // Tratto percorso dal centro della bilia nell'ultimo passo fisico (test "a spazzata": nessun
+                // contatto perso nemmeno a 6 m/s, nessun contatto inventato se la traiettoria passa a distanza)
+                const ax = b.x - b.vx * FIXED_DT;
+                const ay = b.y - b.vy * FIXED_DT;
 
                 for (let p of pins) {
                     if (p.fallen) continue;
+                    if (distPointSegment(p.x, p.y, ax, ay, b.x, b.y) >= PIN_CONTACT) continue;
                     const dx = p.x - b.x;
                     const dy = p.y - b.y;
-                    const dist = hyp(dx, dy);
 
-                    if (dist < hitDist) {
-                        p.fallen = true;
-                        p.fallAngle = Math.atan2(dy, dx);
-                        // Lieve rallentamento bilia all'abbattimento del birillo
-                        b.vx *= 0.94;
-                        b.vy *= 0.94;
+                    p.fallen = true;
+                    p.fallAngle = Math.atan2(dy, dx);
+                    // Lieve rallentamento bilia all'abbattimento del birillo
+                    b.vx *= 0.94;
+                    b.vy *= 0.94;
 
-                        if (phase === 'SIMULATING' && shotEvents) {
-                            playPinCollisionSound(bSpeed, 0);
-                        }
+                    if (phase === 'SIMULATING' && shotEvents) {
+                        playPinCollisionSound(bSpeed, 0);
+                    }
 
-                        if (shotEvents) {
-                            shotEvents.pinsKnocked.push({ id: p.id, value: p.value, byBallId: b.id });
-                            if (b.id === shotEvents.cueBallId) {
-                                shotEvents.foul = true;
-                                shotEvents.foulReason = 'Fallo: birilli abbattuti direttamente dalla bilia battente.';
-                            }
-                        }
-
-                        // Propagazione deterministica caduta birilli adiacenti lungo la direzione d'urto
-                        const fallDirX = Math.cos(p.fallAngle);
-                        const fallDirY = Math.sin(p.fallAngle);
-                        for (let p2 of pins) {
-                            if (p2.fallen || p2.id === p.id) continue;
-                            const pdx = p2.x - p.x;
-                            const pdy = p2.y - p.y;
-                            const pdist = hyp(pdx, pdy);
-                            if (pdist < PIN_H * 0.95) {
-                                const align = (pdx * fallDirX + pdy * fallDirY) / pdist;
-                                if (align > 0.62) {
-                                    p2.fallen = true;
-                                    p2.fallAngle = Math.atan2(pdy, pdx);
-                                    if (phase === 'SIMULATING' && shotEvents) {
-                                        playPinCollisionSound(bSpeed * 0.75, 0.045);
-                                    }
-                                    if (shotEvents) {
-                                        shotEvents.pinsKnocked.push({ id: p2.id, value: p2.value, byBallId: b.id });
-                                    }
-                                }
-                            }
+                    if (shotEvents) {
+                        shotEvents.pinsKnocked.push({ id: p.id, value: p.value, byBallId: b.id });
+                        if (b.id === shotEvents.cueBallId) {
+                            shotEvents.foul = true;
+                            shotEvents.foulReason = 'Fallo: birilli abbattuti direttamente dalla bilia battente.';
                         }
                     }
+                    // Nessuna reazione a catena: un birillo alto 25 mm non può raggiungere i vicini (interasse 66 mm).
+                    // Cadono solo i birilli toccati dalla bilia.
                 }
             }
         }
@@ -1570,7 +1556,7 @@
 
         // Percorso della bilia (centro) libero da birilli e, se indicato, dal pallino
         function cpuPathClear(ax, ay, bx, by, pal) {
-            const lim = BALL_R + PIN_R + 0.002;
+            const lim = PIN_CONTACT + 0.002;
             for (const p of cpuPinList()) {
                 if (distPointSegment(p.x, p.y, ax, ay, bx, by) < lim) return false;
             }
@@ -1755,7 +1741,7 @@
                     const fwd = rx * dx + ry * dy;
                     if (fwd <= 0) continue;
                     const perp = Math.abs(rx * dy - ry * dx);
-                    if (perp < BALL_R + PIN_R) est += p.v;
+                    if (perp < PIN_CONTACT) est += p.v;
                 }
                 const rx = P.x - M.x, ry = P.y - M.y;
                 if (rx * dx + ry * dy > 0 && Math.abs(rx * dy - ry * dx) < 2 * BALL_R) est += 3;
@@ -1766,7 +1752,7 @@
 
         // Una bilia che si ferma sopra un birillo (rialzato dopo il tiro) lascia una posizione irregolare
         function cpuOnPin(b) {
-            const lim = BALL_R + PIN_R + 0.004;
+            const lim = PIN_CONTACT + 0.004;
             for (const p of cpuPinList()) if (hyp(p.x - b.x, p.y - b.y) < lim) return true;
             return false;
         }
@@ -2378,7 +2364,7 @@
         }
 
         function drawPins() {
-            const rPx = Math.max(3.2, PIN_R * scale);
+            const rPx = Math.max(3.4, PIN_R * scale); // minimo di leggibilità (il birillo reale è molto sottile)
             pins.forEach(p => {
                 const px = toPxX(p.x);
                 const py = toPxY(p.y);
@@ -2413,7 +2399,7 @@
                 } else {
                     // Birillo abbattuto sdraiato sul panno con profilo tornito 3D, base, capocchia e ombra
                     const prog = p.fallProgress;
-                    const len = (PIN_H * 0.5) * scale * (0.32 + 0.68 * prog);
+                    const len = Math.max(PIN_H * scale, 9) * (0.32 + 0.68 * prog);
                     const baseR = rPx * 0.88;
                     const waistR = rPx * 0.52;
                     const bellyR = rPx * 0.82;
@@ -3078,7 +3064,7 @@
                         const dx = nx - p.x;
                         const dy = ny - p.y;
                         const dist = hyp(dx, dy);
-                        const minDist = BALL_R + PIN_R + 0.003;
+                        const minDist = PIN_CONTACT + 0.003;
                         if (dist < minDist) {
                             const angle = dist > 1e-5 ? Math.atan2(dy, dx) : 0;
                             nx = p.x + Math.cos(angle) * minDist;

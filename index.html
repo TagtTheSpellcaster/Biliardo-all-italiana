@@ -291,7 +291,7 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">4. Regolamento Punteggi e Falli (5 Birilli)</h3>
                     <ul class="list-disc list-inside space-y-1 text-slate-300">
                         <li><strong>Obiettivo:</strong> Colpire per prima la bilia dell'avversario (Gialla per G1, Bianca per G2/CPU) indirizzandola verso il castello centrale o verso il pallino rosso.</li>
-                        <li><strong>Punti validi:</strong> 2 punti per ogni birillo bianco abbattuto, 4 punti per il birillo rosso centrale, 3 punti se il pallino rosso viene colpito dall'avversaria, 4 punti se colpito di rimpallo dalla battente dopo aver toccato l'avversaria.</li>
+                        <li><strong>Punti validi:</strong> 2 punti per ogni birillo bianco abbattuto, 4 punti per il birillo rosso centrale, 3 punti se il pallino rosso viene toccato dalla bilia avversaria, 4 punti se lo tocca la battente dopo l'avversaria; i due valori non si sommano (conta solo il primo contatto). Il birillo rosso abbattuto da solo vale 8.</li>
                         <li><strong>Falli (punti assegnati all'avversario):</strong> Mancato contatto con la bilia avversaria, contatto con il pallino rosso prima dell'avversaria oppure abbattimento diretto dei birilli con la propria bilia.</li>
                     </ul>
                 </section>
@@ -304,8 +304,8 @@
                         <li><strong>1 · Principiante:</strong> tira alla tua bilia senza guardare birilli e pallino. Nessun effetto, nessuna copertura, molti errori.</li>
                         <li><strong>2 · Dilettante:</strong> sceglie il tiro che rende di più, senza effetti e senza pensare a dove resta.</li>
                         <li><strong>3 · Giocatore di circolo:</strong> usa colpo in testa/sotto ed effetti semplici e cerca di non lasciare tiri facili, con una valutazione approssimativa.</li>
-                        <li><strong>4 · Professionista:</strong> ricerca ampia anche di sponda, tutti gli effetti, controlla la risposta migliore dell'avversario sui tiri più promettenti. Rari errori.</li>
-                        <li><strong>5 · Campione del mondo:</strong> nessun errore di esecuzione. Cerca sempre un tiro che fa punto, senza concederti risposte (anche di sponda), con la bilia in copertura. Può impiegare qualche secondo a calcolare.</li>
+                        <li><strong>4 · Professionista:</strong> ricerca ampia anche di sponda, tutti gli effetti, controlla la risposta migliore dell'avversario sui tiri più promettenti ed evita i giochi di sponda poco affidabili. Rari errori.</li>
+                        <li><strong>5 · Campione del mondo:</strong> nessun errore di esecuzione. Cerca un tiro che fa punto, senza concederti risposte (anche di sponda), con la bilia in copertura, ma scarta i giochi che funzionano solo "al millimetro" o con sponde perfettamente prevedibili. Può impiegare qualche secondo a calcolare.</li>
                     </ul>
                 </section>
             </div>
@@ -412,6 +412,13 @@
                                 <span id="val-power" class="mono font-semibold text-amber-400">5% (0.30 m/s)</span>
                             </div>
                             <input type="range" id="slider-power" min="5" max="100" step="1" value="5" class="w-full">
+                            <div id="zoom-ctrl" class="flex items-center gap-1 mt-1 text-[10px] text-slate-400">
+                                <span>Lente</span>
+                                <button type="button" id="zoom-minus" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300" title="Riduci ingrandimento ( - )">&minus;</button>
+                                <span id="zoom-val" class="mono w-8 text-center text-sky-300">3&times;</span>
+                                <button type="button" id="zoom-plus" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300" title="Aumenta ingrandimento ( + )">+</button>
+                                <button type="button" id="zoom-toggle" class="px-1.5 py-0.5 rounded border border-sky-700 bg-sky-900/40 text-sky-200" title="Lente attiva / disattiva ( L )">attiva</button>
+                            </div>
                             <div id="shoot-hint" class="text-[10px] text-slate-400 mt-0.5 leading-tight">
                                 Tieni premuto ESEGUI TIRO o [Spazio] e rilascia
                             </div>
@@ -458,9 +465,9 @@
             <div class="shrink-0 bg-slate-950/50 border border-slate-800/80 rounded-lg p-2 text-[10px] text-slate-400">
                 <div class="font-semibold text-slate-300 mb-0.5">Regolamento Rapido 5 Birilli:</div>
                 <ul class="space-y-0.5 list-disc list-inside leading-tight">
-                    <li><span class="text-slate-200">Birillo Bianco:</span> 2 pt • <span class="text-rose-400">Birillo Rosso (centro):</span> 4 pt</li>
-                    <li><span class="text-rose-400">Pallino Rosso:</span> 3 pt (colpito dall'avversaria) • 4 pt (di rimpallo)</li>
-                    <li><span class="text-amber-400">Fallo:</span> Mancato contatto con avv. o birilli abbattuti direttamente.</li>
+                    <li><span class="text-slate-200">Birillo Bianco:</span> 2 pt • <span class="text-rose-400">Birillo Rosso (centro):</span> 4 pt (8 se abbattuto da solo)</li>
+                    <li><span class="text-rose-400">Pallino Rosso:</span> 3 pt (la bilia avversaria lo tocca) • 4 pt (la tua bilia lo tocca dopo l'avversaria) — non si sommano: vale solo il primo contatto</li>
+                    <li><span class="text-amber-400">Fallo:</span> mancato contatto con l'avversaria o birilli abbattuti direttamente. I punti del tiro vanno all'avversario <b>+2</b>. Se manca l'avversaria, l'altro giocatore ha la <b>bilia in mano</b> (metà tavolo opposta, non a ridosso di pallino e castello).</li>
                 </ul>
             </div>
 
@@ -507,7 +514,24 @@
         const MU_SPIN_Z = 0.045;        // Decadimento spin verticale (trottola)
         const E_BALL = 0.94;            // Coefficiente di restituzione urto bilia-bilia
         const MU_BALL_BALL = 0.06;      // Attrito tangenziale urto bilia-bilia (throw / trasferimento spin)
-        const E_CUSHION = 0.78;         // Coefficiente restituzione base sponda in gomma
+        const E_CUSHION = 0.78;         // Coefficiente restituzione di riferimento (sponda in gomma, ~2 m/s normali)
+        const E_CUSHION_SLOPE = 0.03;   // Calo della restituzione per ogni m/s di velocità normale (la gomma si comprime di più)
+        const E_CUSHION_MIN = 0.62, E_CUSHION_MAX = 0.88;
+        // Incertezza del modello delle sponde: usata SOLO dalla CPU per verificare che un tiro non dipenda da valori esatti.
+        // In gioco restano ai valori nominali (0 e 1).
+        let cushionEBias = 0;           // scostamento additivo della restituzione
+        let cushionMuScale = 1;         // fattore sull'attrito sponda
+        // Irregolarità casuali di ogni singolo rimbalzo (panno, gomma, punto di contatto): usate dalla CPU nelle
+        // simulazioni "Monte Carlo" per riconoscere gli esiti che dipendono dal caso. Zero in gioco.
+        let cushionNoiseE = 0, cushionNoiseMu = 0, noiseState = 1;
+        function noiseGauss() {
+            // LCG deterministico (stessa sequenza per lo stesso seme) + Box-Muller
+            noiseState = (noiseState * 1664525 + 1013904223) % 4294967296;
+            const u1 = (noiseState + 1) / 4294967297;
+            noiseState = (noiseState * 1664525 + 1013904223) % 4294967296;
+            const u2 = noiseState / 4294967296;
+            return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        }
         const MU_CUSHION = 0.39;        // Attrito gomma sponda a bassa velocità normale (conversione effetto -> deviazione)
         const V_CUSHION = 0.85;         // Velocità normale (m/s) oltre la quale l'attrito efficace si dimezza: colpi forti = deviazione minore
 
@@ -857,7 +881,7 @@
                 id: 'garuffa',
                 name: '4. Garuffa / Rimpallo sul Castello',
                 tag: 'Realizzo',
-                desc: 'Taglio calibrato: la bilia gialla viene spinta direttamente attraverso il castello abbattendo i birilli mentre la bianca esegue un traversino corto-lungo per colpire di rimpallo il pallino rosso (realizzando birilli + 4 punti di pallino).',
+                desc: 'Taglio calibrato: la bilia gialla viene spinta direttamente attraverso il castello abbattendo i birilli mentre la bianca esegue un traversino corto-lungo per colpire di rimpallo il pallino rosso (realizzando birilli + punti di pallino).',
                 cueBall: 0,
                 balls: [
                     { x: 0.96, y: 0.98 }, // Bianca
@@ -957,9 +981,7 @@
                           !shotEvents.foul &&
                           shotEvents.cushionHitsBeforeTarget >= (shot.searchBounds?.minCushions || 0);
 
-            const pinPts = shotEvents.pinsKnocked.reduce((acc, item) => acc + item.value, 0);
-            const pallinoPts = (shotEvents.pallinoHitByTarget ? 3 : 0) + (shotEvents.pallinoHitByCueAfterTarget ? 4 : 0);
-            const totalPts = valid ? (pinPts + pallinoPts) : -1;
+            const totalPts = valid ? scoreShotEvents(shotEvents).total : -1;
 
             const result = {
                 valid,
@@ -1041,14 +1063,25 @@
                 { id: 3, name: 'Birillo Bianco Ovest', value: 2, isRed: false, x: cx - PIN_DIST, y: cy, vx: 0, vy: 0, fallen: false, fallAngle: 0, fallProgress: 0 },
                 { id: 4, name: 'Birillo Bianco Est', value: 2, isRed: false, x: cx + PIN_DIST, y: cy, vx: 0, vy: 0, fallen: false, fallAngle: 0, fallProgress: 0 }
             ];
+            updatePinOut();
+        }
+
+        // Art. 13 del regolamento F.I.Bi.S.: se una biglia (o il pallino) occupa la sede di un birillo, il birillo
+        // "viene temporaneamente tolto dal gioco finché la sua sede non torna libera". Per la durata del tiro
+        // quel birillo non esiste: non può essere abbattuto né far perdere o guadagnare punti.
+        function updatePinOut() {
+            if (!pins || !balls) return;
+            for (const p of pins) {
+                p.out = !p.fallen && balls.some(b => hyp(b.x - p.x, b.y - p.y) < BALL_R + PIN_R);
+            }
         }
 
         function resetTableStandard() {
-            // Posizione iniziale classica italiana (acchito / partenza libera)
+            // Posizione di partenza (acchito): pallino sul punto pallino (asse, centro del quadrato superiore), gialla sull'asse a 10 cm dalla sponda di fondo, bianca libera nella metà di testa
             balls = [
-                createBall(0, 'Bianca', '#f8fafc', '#94a3b8', 0.71, TABLE_H * 0.5 + 0.18),
-                createBall(1, 'Gialla', '#fbbf24', '#b45309', 2.13, TABLE_H * 0.5 - 0.14),
-                createBall(2, 'Pallino', '#ef4444', '#991b1b', 2.38, TABLE_H * 0.5)
+                createBall(0, 'Bianca', '#f8fafc', '#94a3b8', 0.71, TABLE_H * 0.5),          // metà testa, libera (qui sulla penitenza centrale)
+                createBall(1, 'Gialla', '#fbbf24', '#b45309', TABLE_W - 0.10, TABLE_H * 0.5), // sull'asse longitudinale a 10 cm dalla sponda corta di fondo
+                createBall(2, 'Pallino', '#ef4444', '#991b1b', TABLE_W * 0.75, TABLE_H * 0.5) // punto pallino: centro del quadrato superiore
             ];
             resetPins();
             aimAngle = 0;
@@ -1098,6 +1131,7 @@
         }
 
         function strikeCueBall(ball, angleRad, powerNorm, tipX, tipY) {
+            updatePinOut();   // birilli la cui sede è occupata da una bilia: fuori gioco per questo tiro
             applyCueStrike(ball, angleRad, powerNorm, tipX, tipY);
             ball.trail = [{ x: ball.x, y: ball.y }];
             trailOpacity = 1.0;
@@ -1197,13 +1231,14 @@
             const vt = b.vx * tx + b.vy * ty;
             const slip = vt - b.wz * BALL_R;
 
-            const muEff = MU_CUSHION / (1 + vn / V_CUSHION);
-            const jMax = muEff * (1 + E_CUSHION) * vn;
+            const eC = Math.max(E_CUSHION_MIN, Math.min(E_CUSHION_MAX, E_CUSHION + E_CUSHION_SLOPE * (2 - vn))) + cushionEBias + (cushionNoiseE ? cushionNoiseE * noiseGauss() : 0);
+            const muEff = cushionMuScale * (cushionNoiseMu ? Math.max(0.2, 1 + cushionNoiseMu * noiseGauss()) : 1) * MU_CUSHION / (1 + vn / V_CUSHION);
+            const jMax = muEff * (1 + eC) * vn;
             // Regime di aderenza (slip piccolo: j = slip/3.5) raccordato in modo continuo al regime di scorrimento (j = jMax)
             const j = -Math.sign(slip) * jMax * Math.tanh(Math.abs(slip) / (3.5 * jMax + 1e-9));
 
             const vtNew = vt + j;
-            const vnNew = E_CUSHION * vn;
+            const vnNew = eC * vn;
             b.vx = nx * vnNew + tx * vtNew;
             b.vy = ny * vnNew + ty * vtNew;
             b.wz -= (2.5 * j) / BALL_R;
@@ -1239,6 +1274,7 @@
                 playCushionImpactSound(maxNormalSpeed);
             }
 
+            if (hitCushion && shotEvents) shotEvents.cushionsAny = (shotEvents.cushionsAny || 0) + 1;
             if (hitCushion && shotEvents && b.id === shotEvents.cueBallId && !shotEvents.hitTargetBall) {
                 shotEvents.cushionHitsBeforeTarget++;
             }
@@ -1332,12 +1368,14 @@
                         shotEvents.foulReason = 'Fallo: colpito il pallino rosso prima della bilia avversaria.';
                     } else {
                         shotEvents.pallinoHitByCueAfterTarget = true;
+                        if (!shotEvents.pallinoFirst) shotEvents.pallinoFirst = 'cue';
                     }
                 }
             }
             // Contatto tra bilia avversaria e pallino rosso
             else if ((id1 === targetId && id2 === pallinoId) || (id1 === pallinoId && id2 === targetId)) {
                 shotEvents.pallinoHitByTarget = true;
+                if (!shotEvents.pallinoFirst) shotEvents.pallinoFirst = 'target';
             }
         }
 
@@ -1354,7 +1392,7 @@
                 const ay = b.y - b.vy * FIXED_DT;
 
                 for (let p of pins) {
-                    if (p.fallen) continue;
+                    if (p.fallen || p.out) continue;
                     if (distPointSegment(p.x, p.y, ax, ay, b.x, b.y) >= PIN_CONTACT) continue;
                     const dx = p.x - b.x;
                     const dy = p.y - b.y;
@@ -1396,6 +1434,8 @@
 
             const cueId = (gameMode === 'training') ? 0 : currentTurn;
             const targetId = (cueId === 0) ? 1 : 0;
+            handFor = null;
+            draggedBall = null;
 
             shotEvents = {
                 cueBallId: cueId,
@@ -1433,26 +1473,26 @@
                 shotEvents.foulReason = 'Fallo: mancato contatto con la bilia avversaria.';
             }
 
-            const pinPts = shotEvents.pinsKnocked.reduce((acc, item) => acc + item.value, 0);
-            const pallinoPts = (shotEvents.pallinoHitByTarget ? 3 : 0) + (shotEvents.pallinoHitByCueAfterTarget ? 4 : 0);
-            const totalPts = pinPts + pallinoPts;
+            const sc = scoreShotEvents(shotEvents);
+            const totalPts = sc.total;
 
             const shooter = shotEvents.cueBallId;
             const opponent = (shooter === 0) ? 1 : 0;
 
             if (shotEvents.foul) {
-                const foulPenalty = Math.max(2, totalPts);
+                // Fallo: i punti del tiro passano all'avversario, più 2 punti di penalità
+                const foulPenalty = totalPts + 2;
                 if (gameMode !== 'training') {
                     scores[opponent] += foulPenalty;
                     updateScoreboardUI();
                 }
-                showShotToast(shooter, -foulPenalty, 'fallo');
+                showShotToast(shooter, -foulPenalty, 'fallo' + (totalPts > 0 ? ' (' + sc.breakdown + ' + 2)' : ' (2)') + (!shotEvents.hitTargetBall && gameMode !== 'training' ? ' · bilia in mano' : ''));
             } else if (totalPts > 0) {
                 if (gameMode !== 'training') {
                     scores[shooter] += totalPts;
                     updateScoreboardUI();
                 }
-                showShotToast(shooter, totalPts, '');
+                showShotToast(shooter, totalPts, sc.breakdown);
             } else {
                 showShotToast(shooter, 0, '');
             }
@@ -1469,6 +1509,7 @@
                 phase = 'AIMING';
             } else {
                 currentTurn = opponent;
+                handFor = (shotEvents.foul && !shotEvents.hitTargetBall) ? opponent : null;
                 updateTurnIndicatorUI();
 
                 if (gameMode === 'pvc' && currentTurn === 1) {
@@ -1514,25 +1555,26 @@
                 name: 'Giocatore di circolo',
                 desc: 'Usa colpo in testa e sotto ed effetti semplici, prova a non lasciare tiri facili e a coprirsi, ma valuta la copertura solo in modo approssimativo.',
                 mode: 'search', timeMs: 900, maxSims: 260, aimOffsets: [0, -0.016, 0.016], powersA: [0.35, 0.55, 0.75], powersB: [0.3, 0.45, 0.6, 0.75, 0.9],
-                tips: 'basic', refineTop: 3, cover: 'geom', coverWeight: 1.6, errAngle: 0.45, errPower: 0.04, errTip: 0.03, blunder: 0.1
+                tips: 'basic', refineTop: 3, cover: 'geom', handCost: 3, coverWeight: 1.6, errAngle: 0.45, errPower: 0.04, errTip: 0.03, blunder: 0.1
             },
             4: {
                 name: 'Professionista',
                 desc: 'Ricerca ampia con tiri di sponda, tutta la gamma di effetti e verifica la risposta migliore dell\'avversario sui tiri più promettenti. Rari errori di esecuzione.',
                 mode: 'search', timeMs: 3500, maxSims: 3000, aimOffsets: [0, -0.016, 0.016], powersA: [0.3, 0.45, 0.6, 0.8], powersB: [0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.9],
-                tips: 'full', refineTop: 16, cueBanks: true, targetBanks: true, cover: 'sim', ideal: true, coverWeight: 1.5, threatTop: 60, threatSweep: 3,
-                threatPowers: [0.35, 0.6, 0.85, 0.97], threatBanks: false, errAngle: 0.05, errPower: 0.006, errTip: 0.008, robustK: 4, blunder: 0
+                tips: 'full', refineTop: 16, cueBanks: true, targetBanks: true, cover: 'sim', handCost: 4, ideal: true, coverWeight: 1.5, threatTop: 60, threatSweep: 3,
+                threatPowers: [0.35, 0.6, 0.85, 0.97], threatBanks: false, errAngle: 0.05, errPower: 0.006, errTip: 0.008, robustK: 4, robCushion: true, robMC: 3, robAngle: undefined, stableCover: 0.2, threatTolAngle: 0.25, threatTolPower: 0.04, blunder: 0
             },
             5: {
                 name: 'Campione del mondo',
-                desc: 'Calcolo esatto: non sbaglia l\'esecuzione. Cerca sempre il tiro che fa punto, non concede risposte (compresi i tiri di sponda) e lascia la bilia coperta.',
-                mode: 'search', timeMs: 7000, maxSims: 30000, aimOffsets: [0, -0.016, 0.016, -0.03, 0.03],
+                desc: 'Esecuzione impeccabile e calcolo esatto. Cerca il tiro che fa punto, non concede risposte e lascia la bilia coperta, ma sceglie solo tiri che reggono a piccole differenze di sponda: niente giochi "al millimetro" che nessun professionista tenterebbe.',
+                mode: 'search', timeMs: 5000, maxSims: 30000, aimOffsets: [0, -0.016, 0.016, -0.03, 0.03],
                 powersA: [0.25, 0.35, 0.5, 0.65, 0.8, 0.95], powersB: [0.2, 0.28, 0.36, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95],
-                tips: 'full', refineTop: 60, cueBanks: true, cueBanksAll: true, targetBanks: true, angleRefine: true, cover: 'sim', coverWeight: 1, ideal: true,
-                threatTop: 150, threatSweep: 1.5, threatPowers: [0.3, 0.55, 0.8, 0.97], threatOffsets: [0, -0.016, 0.016, -0.03, 0.03], threatBanks: true, errAngle: 0, errPower: 0, errTip: 0, blunder: 0
+                tips: 'full', refineTop: 60, cueBanks: true, cueBanksAll: true, targetBanks: true, angleRefine: true, cover: 'sim', handCost: 5, coverWeight: 1, ideal: true,
+                threatTop: 100, threatSweep: 1.5, threatPowers: [0.3, 0.55, 0.8, 0.97], threatOffsets: [0, -0.016, 0.016, -0.03, 0.03], threatBanks: true, errAngle: 0, errPower: 0, errTip: 0, robAngle: 0.06, robPower: 0.015, robCushion: true, robE: 0.03, robMu: 0.15, robMC: 4, stableCover: 0.12, threatTolAngle: 0.35, threatTolPower: 0.05, blunder: 0
             }
         };
         let cpuLevel = 3;
+        let cpuHandCost = 0;   // valore stimato (punti) della bilia in mano concessa all'avversario con un fallo
         let cpuJobToken = 0;
 
         function cpuPinList() {
@@ -1607,13 +1649,12 @@
                 if (stopOnFoul && ev.foul) break;
             }
 
-            let pinPts = 0;
-            for (const k of ev.pinsKnocked) pinPts += k.value;
-            const pts = pinPts + (ev.pallinoHitByTarget ? 3 : 0) + (ev.pallinoHitByCueAfterTarget ? 4 : 0);
+            const pts = scoreShotEvents(ev).total;
             const foul = ev.foul || !ev.hitTargetBall;
             const res = {
-                foul, pts, net: foul ? -Math.max(2, pts) : pts,
+                foul, pts, net: foul ? -(pts + 2) - (!ev.hitTargetBall ? cpuHandCost : 0) : pts,
                 cushions: ev.cushionHitsBeforeTarget,
+                cushAny: ev.cushionsAny || 0,
                 final: [
                     { x: balls[0].x, y: balls[0].y },
                     { x: balls[1].x, y: balls[1].y },
@@ -1761,6 +1802,20 @@
          * Migliore risposta dell'avversario (shooterId) dalle posizioni finali "pos".
          * Ritorna i punti netti massimi che può ottenere con tiri validi (>= 0). Si ferma appena supera "prune".
          */
+        // Una risposta dell'avversario è una minaccia solo se un giocatore vero può ripeterla: deve reggere a un
+        // piccolo scarto di angolo e di potenza (punti fatti "per caso" in una scansione fitta non contano).
+        function cpuReplyReliable(pos, shooterId, angle, power, pts, cfg, counter) {
+            if (!cfg.threatTolAngle) return true;
+            const da = cfg.threatTolAngle * Math.PI / 180, dp = cfg.threatTolPower || 0;
+            let ok = 0;
+            for (const v of [[da, 1], [-da, 1], [0, 1 + dp], [0, 1 - dp]]) {
+                const r = simulateShot(pos, shooterId, angle + v[0], Math.max(MIN_POWER, Math.min(1, power * v[1])), 0, 0, true);
+                counter.n++;
+                if (!r.foul && r.pts >= 0.5 * pts) ok++;
+            }
+            return ok >= 3;
+        }
+
         function* cpuThreat(pos, shooterId, cfg, prune, counter) {
             const T = pos[1 - shooterId], C = pos[shooterId], P = pos[2];
             if (cfg.threatSweep) {
@@ -1770,7 +1825,7 @@
                     for (const pw of cfg.threatPowers) {
                         const r = simulateShot(pos, shooterId, a * Math.PI / 180, pw, 0, 0, true);
                         counter.n++;
-                        if (!r.foul && r.pts > bestS) bestS = r.pts;
+                        if (!r.foul && r.pts > bestS && cpuReplyReliable(pos, shooterId, a * Math.PI / 180, pw, r.pts, cfg, counter)) bestS = r.pts;
                         if (bestS >= prune) return bestS;
                     }
                     yield;
@@ -1785,7 +1840,7 @@
                 for (const pw of cfg.threatPowers) {
                     const r = simulateShot(pos, shooterId, sh.alpha, pw, 0, 0, true);
                     counter.n++;
-                    if (!r.foul && r.pts > best) best = r.pts;
+                    if (!r.foul && r.pts > best && cpuReplyReliable(pos, shooterId, sh.alpha, pw, r.pts, cfg, counter)) best = r.pts;
                     if (best >= prune) return best;
                     yield;
                 }
@@ -1908,16 +1963,18 @@
                 let bestFinal = -Infinity;
                 let evaluated = 0;
                 const evals = [];
+                const fragile = [];   // tiri scartati perché dipendono da valori esatti: ripiego se non resta altro
                 for (const c of picked) {
                     if (evaluated >= cfg.threatTop) break;
                     if (chosen && performance.now() > tAll) break;
-                    const tier1Possible = cfg.ideal && c.res.net > 0;
+                    const tier1Possible = cfg.ideal && c.res.net > 0 && !(cfg.stableCover && c.posShift > cfg.stableCover);   // copertura non affidabile: non conta come "ideale"
                     const bound = tier1Possible ? 1000 + c.res.net : c.res.net;   // massimo ottenibile con minaccia nulla
                     if (bound <= bestFinal) continue;
                     // Chi può sbagliare scarta i tiri "al millimetro" (tipici dei rimbalzi in serie)
-                    if (cfg.errAngle || cfg.errPower) {
+                    if (cfg.errAngle || cfg.errPower || cfg.robAngle !== undefined) {
                         const loss = yield* cpuRobustLoss(c, cfg, st, cueId, counter);
-                        if (loss > 0.3 * Math.max(1, c.res.net)) continue;
+                        c.robLoss = loss;
+                        if (loss > 0.3 * Math.max(1, c.res.net)) { fragile.push(c); continue; }
                     }
                     // Campione: gli basta sapere se concede qualcosa (>=1). Altri livelli: soglia oltre cui non batte il migliore
                     const prune = cfg.ideal ? 1 : (bestFinal === -Infinity ? Infinity : c.res.net - bestFinal);
@@ -1932,6 +1989,21 @@
                     evals.push(c);
                     if (s > bestFinal) { bestFinal = s; chosen = c; }
                     yield;
+                }
+                // Tiri fragili: non sono esclusi del tutto. Contano con il punteggio atteso sotto le perturbazioni
+                // (netto - perdita), quindi un tiro da 10 punti affidabile al 50% batte un tiro robusto da 0 punti
+                // che concede 8. Un tiro ideale e robusto resta comunque preferito.
+                if (fragile.length && !(chosen && chosen.final >= 1000)) {
+                    fragile.sort((x, y) => (y.res.net - y.robLoss) - (x.res.net - x.robLoss));
+                    let bf = -Infinity, bc = null;
+                    for (const c of fragile.slice(0, 4)) {
+                        c.robLoss = yield* cpuRobustLoss(c, cfg, st, cueId, counter, true);
+                        const th = yield* cpuThreat(c.res.final, tgtId, cfg, Infinity, counter);
+                        c.threat = th;
+                        const sc = (c.res.net - c.robLoss) - cfg.coverWeight * th - (cpuOnPin(c.res.final[cueId]) ? 3 : 0);
+                        if (sc > bf) { bf = sc; bc = c; }
+                    }
+                    if (bc && (!chosen || bf > chosen.final)) { chosen = bc; bestFinal = bf; }
                 }
                 // Campione senza tiro "ideale": confronta i migliori con la minaccia esatta
                 if (cfg.ideal && bestFinal < 1000) {
@@ -1974,20 +2046,71 @@
          * Robustezza: un tiro che funziona solo "al millimetro" non va scelto da chi può sbagliare.
          * Ritorna la perdita media di punti netti con piccole variazioni di angolo e potenza.
          */
-        function* cpuRobustLoss(c, cfg, st, cueId, counter) {
-            if (!cfg.errAngle && !cfg.errPower) return 0;
-            const rk = cfg.robustK || 1.5;
-            const da = rk * (cfg.errAngle || 0) * Math.PI / 180, dp = rk * (cfg.errPower || 0);
+        function* cpuRobustLoss(c, cfg, st, cueId, counter, full) {
+            const hasExec = !!(cfg.errAngle || cfg.errPower);
+            const hasRob = cfg.robAngle !== undefined;
+            if (!hasExec && !hasRob) return 0;
+            // Tolleranze: i livelli con errore di esecuzione usano K volte l'errore; i livelli "esatti" una
+            // precisione umana massima (robAngle/robPower), perché nessuno ripete un angolo al centesimo di grado.
+            let da, dp;
+            if (hasRob) { da = cfg.robAngle * Math.PI / 180; dp = cfg.robPower || 0; }
+            else { const rk = cfg.robustK || 1.5; da = rk * cfg.errAngle * Math.PI / 180; dp = rk * (cfg.errPower || 0); }
             const variants = [[da, 1], [-da, 1], [0, 1 + dp], [0, 1 - dp]];
-            let loss = 0;
+            const thr = 0.3 * Math.max(1, c.res.net);   // oltre questa perdita il tiro verrà comunque scartato: inutile continuare
+            let lossAP = 0;
             for (const v of variants) {
                 const pw = Math.max(MIN_POWER, Math.min(1, c.power * v[1]));
                 const r = simulateShot(st, cueId, c.angle + v[0], pw, c.tipX, c.tipY, true);
                 counter.n++;
-                loss += Math.max(0, c.res.net - r.net);
+                lossAP += Math.max(0, c.res.net - r.net);
                 yield;
+                if (!full && lossAP / variants.length > thr) return lossAP / variants.length;
             }
-            return loss / variants.length;
+            lossAP /= variants.length;
+
+            // Incertezza sul rimbalzo: le sponde reali non coincidono col modello. Un tiro che usa le sponde
+            // deve reggere a una restituzione e un attrito leggermente diversi.
+            let lossC = 0;
+            if (cfg.robCushion && c.res.cushAny > 0) {
+                const de = cfg.robE === undefined ? 0.07 : cfg.robE, dm = cfg.robMu === undefined ? 0.3 : cfg.robMu;
+                const cv = [[de, 1], [-de, 1], [0, 1 + dm], [0, 1 - dm]];
+                for (const v of cv) {
+                    cushionEBias = v[0]; cushionMuScale = v[1];
+                    let r;
+                    try { r = simulateShot(st, cueId, c.angle, c.power, c.tipX, c.tipY, true); }
+                    finally { cushionEBias = 0; cushionMuScale = 1; }
+                    counter.n++;
+                    lossC += Math.max(0, c.res.net - r.net);
+                    yield;
+                    if (!full && 1.5 * lossC / cv.length > thr) return Math.max(lossAP, 1.5 * lossC / cv.length);
+                }
+                lossC /= cv.length;
+            }
+            // Monte Carlo: ogni rimbalzo ha una piccola irregolarità casuale, la mano ha un piccolo tremore.
+            // Un tiro il cui esito cambia a ogni estrazione è un esito affidato al caso, non un tiro calcolabile.
+            let lossMC = 0;
+            const cue0 = c.res.final[cueId];
+            let shift = 0;
+            if (cfg.robMC) {
+                const sa = (cfg.robAngle || 0) * Math.PI / 180, sp = cfg.robPower || 0;
+                for (let k = 0; k < cfg.robMC; k++) {
+                    noiseState = 1000 + k * 7919;
+                    cushionNoiseE = cfg.robNoiseE === undefined ? 0.03 : cfg.robNoiseE;
+                    cushionNoiseMu = cfg.robNoiseMu === undefined ? 0.12 : cfg.robNoiseMu;
+                    let r;
+                    try {
+                        r = simulateShot(st, cueId, c.angle + sa * noiseGauss(), Math.max(MIN_POWER, Math.min(1, c.power * (1 + sp * noiseGauss()))), c.tipX, c.tipY, true);
+                    } finally { cushionNoiseE = 0; cushionNoiseMu = 0; }
+                    counter.n++;
+                    lossMC += Math.max(0, c.res.net - r.net);
+                    shift = Math.max(shift, hyp(r.final[cueId].x - cue0.x, r.final[cueId].y - cue0.y));
+                    yield;
+                    if (!full && lossMC / cfg.robMC > thr) { c.posShift = shift; return lossMC / cfg.robMC; }
+                }
+                lossMC /= cfg.robMC;
+            }
+            c.posShift = shift;
+            return Math.max(lossAP, 1.5 * lossC, lossMC);
         }
 
         // Errore di esecuzione: assente al livello 5, crescente scendendo di livello
@@ -1997,6 +2120,45 @@
             if (cfg.errTip) { mv.tipX += gauss() * cfg.errTip; mv.tipY += gauss() * cfg.errTip; }
             mv.power = Math.max(MIN_POWER, Math.min(1, mv.power));
             return mv;
+        }
+
+        // Bilia in mano per la CPU: sceglie dove piazzare la bilia, poi cerca il tiro da lì.
+        function cpuHandCandidates(cfg, st, cueId, n) {
+            const all = [];
+            for (let x = BALL_R + 0.05; x < TABLE_W; x += 0.14) {
+                for (let y = BALL_R + 0.05; y < TABLE_H - BALL_R; y += 0.14) {
+                    if (handPositionOk(cueId, x, y, st)) all.push({ x, y });
+                }
+            }
+            for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+            return all.slice(0, n);
+        }
+
+        function* cpuHandSearch(cfg, st, cueId) {
+            const n = cfg.mode === 'naive' ? 1 : (cfg.timeMs >= 5000 ? 5 : (cfg.timeMs >= 3500 ? 4 : (cfg.timeMs >= 900 ? 3 : 1)));
+            const cands = cpuHandCandidates(cfg, st, cueId, n);
+            if (!cands.length) { const mv = yield* cpuSearchMove(cfg, st, cueId); return mv; }
+            if (cands.length === 1) {
+                const st2 = st.map(q => ({ x: q.x, y: q.y })); st2[cueId] = cands[0];
+                const mv = yield* cpuSearchMove(cfg, st2, cueId);
+                mv.place = cands[0];
+                return mv;
+            }
+            const per = Object.assign({}, cfg, { timeMs: cfg.timeMs * 1.4 / cands.length, maxSims: Math.ceil(cfg.maxSims / cands.length) });
+            let best = null;
+            for (const c of cands) {
+                const st2 = st.map(q => ({ x: q.x, y: q.y })); st2[cueId] = c;
+                const mv = yield* cpuSearchMove(per, st2, cueId);
+                const v = mv.info.fallback ? -Infinity : (mv.info.expectedPts || 0) - (mv.info.threat || 0) * (cfg.coverWeight || 0);
+                if (!best || v > best.v) best = { v, mv, c };
+            }
+            if (best.v === -Infinity) {
+                // tempo insufficiente per le ricerche ridotte: ricerca completa dalla prima posizione
+                const st2 = st.map(q => ({ x: q.x, y: q.y })); st2[cueId] = best.c;
+                best.mv = yield* cpuSearchMove(cfg, st2, cueId);
+            }
+            best.mv.place = best.c;
+            return best.mv;
         }
 
         function executeCpuTurn() {
@@ -2012,7 +2174,9 @@
             });
             const token = ++cpuJobToken;
             const tStartTurn = performance.now();
-            const gen = cpuSearchMove(cfg, st, cueId);
+            cpuHandCost = cfg.handCost || 0;
+            const withHand = (handFor === cueId);
+            const gen = withHand ? cpuHandSearch(cfg, st, cueId) : cpuSearchMove(cfg, st, cueId);
             setStatusBanner(`CPU ${cfg.name} (livello ${level}): studia la posizione...`);
 
             function pump() {
@@ -2023,6 +2187,10 @@
                     if (r.done) {
                         const mv = r.value;
                         console.info('[CPU] livello', level, cfg.name, 'ms', Math.round(performance.now() - tStartTurn), JSON.stringify(mv.info));
+                        if (mv.place) {
+                            const cb = balls[cueId];
+                            cb.x = mv.place.x; cb.y = mv.place.y; cb.vx = cb.vy = 0; cb.trail = [];
+                        }
                         aimAngle = ((mv.angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
                         shotPower = mv.power;
                         tipOffset = { x: mv.tipX, y: mv.tipY };
@@ -2195,6 +2363,7 @@
         function toMetersY(py) { return (py - offsetY) / scale; }
 
         function renderScene() {
+            if (phase === 'AIMING') updatePinOut();   // le bilie si possono trascinare: aggiorna i birilli coperti
             const cw = canvas.width / (window.devicePixelRatio || 1);
             const ch = canvas.height / (window.devicePixelRatio || 1);
             ctx.clearRect(0, 0, cw, ch);
@@ -2203,6 +2372,7 @@
             if (showTrails) drawTrails();
             drawPins();
             drawBalls();
+            drawHandOverlay();
             if (phase === 'AIMING') {
                 drawAimingGuide();
             }
@@ -2214,12 +2384,33 @@
          * posizionata sopra il dito (o di lato vicino al bordo alto dello schermo).
          */
         const LOUPE_SIZE = 120;
-        const LOUPE_ZOOM = 3;
+        const LOUPE_LEVELS = [2, 3, 4, 6, 8];
+        let loupeZoom = 3;
+        let loupeOn = true;
+        try { const z = parseInt(localStorage.getItem('b5_loupeZoom')); if (LOUPE_LEVELS.includes(z)) loupeZoom = z; if (localStorage.getItem('b5_loupeOn') === '0') loupeOn = false; } catch (e) {}
+        function refreshZoomUI() {
+            document.getElementById('zoom-val').innerHTML = loupeZoom + '&times;';
+            const t = document.getElementById('zoom-toggle');
+            t.textContent = loupeOn ? 'attiva' : 'spenta';
+            t.className = 'px-1.5 py-0.5 rounded border ' + (loupeOn ? 'border-sky-700 bg-sky-900/40 text-sky-200' : 'border-slate-700 bg-slate-800 text-slate-400');
+        }
+        function setLoupeZoom(delta) {
+            const i = Math.max(0, Math.min(LOUPE_LEVELS.length - 1, LOUPE_LEVELS.indexOf(loupeZoom) + delta));
+            loupeZoom = LOUPE_LEVELS[i];
+            try { localStorage.setItem('b5_loupeZoom', String(loupeZoom)); } catch (e) {}
+            refreshZoomUI();
+        }
+        function toggleLoupe() {
+            loupeOn = !loupeOn;
+            if (!loupeOn) loupeTouch = null;
+            try { localStorage.setItem('b5_loupeOn', loupeOn ? '1' : '0'); } catch (e) {}
+            refreshZoomUI();
+        }
         let loupeTouch = null; // {x, y} in coordinate client, null = lente nascosta
         const loupeEl = document.getElementById('loupe');
         const loupeCtx = loupeEl.getContext('2d');
         function updateLoupe() {
-            if (!loupeTouch || phase !== 'AIMING') {
+            if (!loupeTouch || !loupeOn || phase !== 'AIMING') {
                 if (loupeEl.style.display !== 'none' && loupeEl.style.display !== '') loupeEl.style.display = 'none';
                 return;
             }
@@ -2227,7 +2418,7 @@
             const px = Math.round(LOUPE_SIZE * dpr);
             if (loupeEl.width !== px) { loupeEl.width = px; loupeEl.height = px; }
             const rect = canvas.getBoundingClientRect();
-            const srcCss = LOUPE_SIZE / LOUPE_ZOOM;
+            const srcCss = LOUPE_SIZE / loupeZoom;
             const sx = (loupeTouch.x - rect.left - srcCss / 2) * dpr;
             const sy = (loupeTouch.y - rect.top - srcCss / 2) * dpr;
             const sw = srcCss * dpr;
@@ -2374,6 +2565,8 @@
                 ctx.arc(px, py, rPx * 0.45, 0, Math.PI * 2);
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
                 ctx.fill();
+
+                if (p.out) return;   // sede occupata da una bilia: birillo temporaneamente fuori dal gioco
 
                 if (!p.fallen) {
                     // Ombra birillo in piedi
@@ -2854,6 +3047,89 @@
             if (el) el.classList.remove('show');
             clearTimeout(shotToastTimer);
         }
+        // ---- Bilia in mano (dopo fallo per mancato contatto con la bilia avversaria)
+        // L'avversario piazza la propria bilia nella metà tavolo opposta a quella della bilia dell'altro giocatore,
+        // non a ridosso del pallino né del castello (niente "messa" diretta sul pallino o sui birilli).
+        const HAND_PALLINO_R = 0.30;   // raggio di esclusione attorno al pallino (m) - stima, da tarare col tester
+        const HAND_CASTLE_R = 0.25;    // raggio di esclusione attorno al centro del castello (m) - stima
+        let handFor = null;            // id del giocatore che ha la bilia in mano (null = nessuno)
+
+        function handRegion(cueId, pos) {
+            const other = pos ? pos[1 - cueId] : balls.find(q => q.id === 1 - cueId);
+            const mid = TABLE_W / 2;
+            return (other.x < mid) ? { xmin: mid + BALL_R, xmax: TABLE_W - BALL_R } : { xmin: BALL_R, xmax: mid - BALL_R };
+        }
+        function handPositionOk(cueId, x, y, pos) {
+            const r = handRegion(cueId, pos);
+            if (x < r.xmin || x > r.xmax || y < BALL_R || y > TABLE_H - BALL_R) return false;
+            const get = id => pos ? pos[id] : balls.find(q => q.id === id);
+            const o = get(1 - cueId), P = get(2);
+            if (hyp(x - o.x, y - o.y) < 2 * BALL_R + 0.004) return false;
+            if (hyp(x - P.x, y - P.y) < HAND_PALLINO_R) return false;
+            if (hyp(x - TABLE_W / 2, y - TABLE_H / 2) < HAND_CASTLE_R) return false;
+            return true;
+        }
+        function clampHandPosition(cueId, x, y) {
+            const r = handRegion(cueId);
+            const P = balls.find(q => q.id === 2), o = balls.find(q => q.id === 1 - cueId);
+            const circles = [
+                { x: P.x, y: P.y, r: HAND_PALLINO_R + 0.002 },
+                { x: TABLE_W / 2, y: TABLE_H / 2, r: HAND_CASTLE_R + 0.002 },
+                { x: o.x, y: o.y, r: 2 * BALL_R + 0.004 }
+            ];
+            let nx = x, ny = y;
+            for (let it = 0; it < 6; it++) {
+                nx = Math.max(r.xmin, Math.min(r.xmax, nx));
+                ny = Math.max(BALL_R, Math.min(TABLE_H - BALL_R, ny));
+                for (const c of circles) {
+                    const d = hyp(nx - c.x, ny - c.y);
+                    if (d < c.r) {
+                        const a = d > 1e-6 ? Math.atan2(ny - c.y, nx - c.x) : 0;
+                        nx = c.x + Math.cos(a) * c.r; ny = c.y + Math.sin(a) * c.r;
+                    }
+                }
+            }
+            return { x: nx, y: ny };
+        }
+        function drawHandOverlay() {
+            if (handFor === null || phase !== 'AIMING' || handFor !== currentTurn || gameMode === 'training') return;
+            const r = handRegion(handFor);
+            const P = balls.find(q => q.id === 2);
+            ctx.save();
+            ctx.fillStyle = 'rgba(56,189,248,0.10)';
+            ctx.strokeStyle = 'rgba(56,189,248,0.55)';
+            ctx.setLineDash([6, 5]);
+            const x0 = toPxX(r.xmin - BALL_R), x1 = toPxX(r.xmax + BALL_R);
+            ctx.fillRect(x0, toPxY(0), x1 - x0, TABLE_H * scale);
+            ctx.strokeRect(x0, toPxY(0), x1 - x0, TABLE_H * scale);
+            ctx.fillStyle = 'rgba(239,68,68,0.18)';
+            for (const c of [{ x: P.x, y: P.y, r: HAND_PALLINO_R }, { x: TABLE_W / 2, y: TABLE_H / 2, r: HAND_CASTLE_R }]) {
+                ctx.beginPath(); ctx.arc(toPxX(c.x), toPxY(c.y), c.r * scale, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(186,230,253,0.95)';
+            ctx.font = `600 ${Math.max(10, Math.round(scale * 0.05))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('BILIA IN MANO: trascina la tua bilia nella zona azzurra', (x0 + x1) / 2, toPxY(0) + Math.max(14, scale * 0.07));
+            ctx.restore();
+        }
+
+        // Punteggio di un tiro. Pallino: conta solo il primo contatto utile (3 = bilia avversaria tocca il pallino,
+        // 4 = la propria bilia lo tocca dopo l'avversaria); i due valori non si sommano. Birillo rosso da solo = 8.
+        function scoreShotEvents(ev) {
+            const pins = ev.pinsKnocked || [];
+            let pinPts = pins.reduce((a, k) => a + k.value, 0);
+            const redAlone = pins.length === 1 && pins[0].value === 4;
+            if (redAlone) pinPts = 8;
+            let pallinoPts = 0, pallinoKind = '';
+            if (ev.pallinoFirst === 'target' || (!ev.pallinoFirst && ev.pallinoHitByTarget)) { pallinoPts = 3; pallinoKind = 'pallino 3'; }
+            else if (ev.pallinoFirst === 'cue' || (!ev.pallinoFirst && ev.pallinoHitByCueAfterTarget)) { pallinoPts = 4; pallinoKind = 'pallino 4'; }
+            const parts = [];
+            if (pallinoPts) parts.push(pallinoKind);
+            if (pinPts) parts.push(redAlone ? 'rosso solo 8' : `birilli ${pinPts}`);
+            return { pinPts, pallinoPts, total: pinPts + pallinoPts, breakdown: parts.join(' + ') };
+        }
+
         function showShotToast(shooterId, points, note) {
             const el = document.getElementById('shot-toast');
             if (!el) return;
@@ -3106,8 +3382,10 @@
                 const mX = toMetersX(clientX - rect.left);
                 const mY = toMetersY(clientY - rect.top);
 
-                if (gameMode === 'training') {
-                    const hitBall = getBallAtMeters(mX, mY);
+                const handMode = (gameMode !== 'training' && handFor !== null && handFor === currentTurn);
+                if (gameMode === 'training' || handMode) {
+                    let hitBall = getBallAtMeters(mX, mY);
+                    if (handMode && hitBall && hitBall.id !== handFor) hitBall = null;
                     if (hitBall) {
                         draggedBall = hitBall;
                         canvas.style.cursor = 'grabbing';
@@ -3125,6 +3403,13 @@
                 const mX = toMetersX(clientX - rect.left);
                 const mY = toMetersY(clientY - rect.top);
 
+                if (draggedBall && phase === 'AIMING' && gameMode !== 'training' && handFor === draggedBall.id) {
+                    const q = clampHandPosition(draggedBall.id, mX, mY);
+                    draggedBall.x = q.x; draggedBall.y = q.y;
+                    draggedBall.vx = draggedBall.vy = 0; draggedBall.trail = [];
+                    syncSlidersFromState();
+                    return;
+                }
                 if (draggedBall && phase === 'AIMING' && gameMode === 'training') {
                     clampBallValidPosition(draggedBall, mX, mY);
                     syncSlidersFromState();
@@ -3137,8 +3422,9 @@
                 }
 
                 // Aggiorna cursore hover sulle bilie in modalità Allenamento
-                if (phase === 'AIMING' && gameMode === 'training') {
-                    const over = getBallAtMeters(mX, mY);
+                if (phase === 'AIMING' && (gameMode === 'training' || (handFor !== null && handFor === currentTurn))) {
+                    let over = getBallAtMeters(mX, mY);
+                    if (gameMode !== 'training' && over && over.id !== handFor) over = null;
                     hoveredBall = over;
                     canvas.style.cursor = over ? 'grab' : 'crosshair';
                 } else {
@@ -3157,6 +3443,19 @@
                 isDraggingAim = false;
             }
 
+            document.getElementById('zoom-minus').addEventListener('click', () => setLoupeZoom(-1));
+            document.getElementById('zoom-plus').addEventListener('click', () => setLoupeZoom(1));
+            document.getElementById('zoom-toggle').addEventListener('click', toggleLoupe);
+            refreshZoomUI();
+            window.addEventListener('keydown', (e) => {
+                if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range') return;
+                if (e.key === '+' || e.key === '=') setLoupeZoom(1);
+                else if (e.key === '-' || e.key === '_') setLoupeZoom(-1);
+                else if (e.key === 'l' || e.key === 'L') toggleLoupe();
+            });
+            // Con il mouse la lente segue il puntatore sul tavolo (se attiva)
+            canvas.addEventListener('mousemove', (e) => { if (loupeOn) loupeTouch = { x: e.clientX, y: e.clientY }; });
+            canvas.addEventListener('mouseleave', () => { loupeTouch = null; });
             canvas.addEventListener('mousedown', (e) => {
                 if (e.button !== 0) return;
                 handlePointerStart(e.clientX, e.clientY);
